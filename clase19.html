@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Administración de servidores GNU/Linux - CFL 410 - Clase 19</title>
+    <link rel="icon" type="image/x-icon" href="/img/logos/tux.svg">
+
+    <link rel="stylesheet" href="dist/reset.css">
+    <link rel="stylesheet" href="dist/reveal.css">
+    <link rel="stylesheet" href="dist/theme/white.css">
+    <link rel="stylesheet" href="dist/plugin/highlight/monokai.css">
+    <link rel="stylesheet" href="css/egg.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+        .theme-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            background: rgba(128, 128, 128, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(128, 128, 128, 0.3);
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .theme-toggle .icon {
+            width: 22px;
+            height: 22px;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+        }
+
+        .theme-toggle .icon-sun {
+            color: #f59e0b;
+        }
+
+        .theme-toggle .icon-moon {
+            color: #6366f1;
+        }
+
+        .theme-toggle .icon.hidden {
+            transform: rotate(90deg) scale(0);
+            opacity: 0;
+            position: absolute;
+        }
+
+        .theme-toggle .icon.visible {
+            transform: rotate(0deg) scale(1);
+            opacity: 1;
+        }
+
+        .reveal .compact-table {
+            width: 92%;
+            font-size: 70%;
+        }
+
+        .reveal .very-compact-table {
+            width: 94%;
+            font-size: 62%;
+        }
+
+        .reveal .two-columns {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .reveal .two-columns > * {
+            flex: 1;
+        }
+
+        .reveal .meme-image {
+            max-height: 47vh;
+            width: auto;
+            border-radius: 0.35rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reveal .meme-answer {
+            margin: 0.22rem 0;
+            font-size: 58%;
+            line-height: 1.15;
+        }
+
+        .reveal .terminal-screenshot {
+            max-height: 57vh;
+            width: auto;
+            border-radius: 0.35rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reveal .shortcut-screenshot {
+            width: 96%;
+            height: auto;
+            margin: 1rem auto;
+            border-radius: 0.25rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .reveal .screenshot-column {
+            max-width: 52%;
+        }
+
+        html.print-pdf .theme-toggle,
+        html.reveal-print .theme-toggle {
+            display: none !important;
+        }
+
+        @media print {
+            .theme-toggle {
+                display: none !important;
+            }
+        }
+
+        html.dark-theme {
+            --r-background-color: #1a1a2e !important;
+            --r-main-color: #e0e0e0 !important;
+            --r-heading-color: #f0f0f0 !important;
+            --r-link-color: #64b5f6 !important;
+            --r-link-color-dark: #42a5f5 !important;
+            --r-link-color-hover: #90caf9 !important;
+            --r-selection-background-color: #64b5f6 !important;
+            --r-selection-color: #1a1a2e !important;
+        }
+
+        html.dark-theme .reveal-viewport {
+            background: #1a1a2e !important;
+            background-color: #1a1a2e !important;
+        }
+
+        html.dark-theme .reveal {
+            color: #e0e0e0 !important;
+        }
+
+        html.dark-theme .reveal h1,
+        html.dark-theme .reveal h2,
+        html.dark-theme .reveal h3,
+        html.dark-theme .reveal h4,
+        html.dark-theme .reveal h5,
+        html.dark-theme .reveal h6 {
+            color: #f0f0f0 !important;
+        }
+
+        html.dark-theme .reveal a {
+            color: #64b5f6 !important;
+        }
+
+        html.dark-theme .reveal a:hover {
+            color: #90caf9 !important;
+        }
+
+        html.dark-theme .reveal .slides section[data-background-gradient] {
+            color: #f0f0f0 !important;
+        }
+
+        html.dark-theme .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        html.dark-theme .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .reveal .slide-copy { font-size: 60%; line-height: 1.3; }
+        .reveal .slide-copy p { margin: 0.6em 0; }
+        .reveal .slide-copy blockquote { width: 92%; }
+        .reveal .slide-copy ul, .reveal .slide-copy ol { margin-bottom: 0.4em; }
+        .reveal .slide-copy code { white-space: nowrap; }
+        .reveal .account-table th, .reveal .account-table td { padding: 0.22em 0.45em; }
+
+        /* Clase 12: tablas y bloques de código (base de la clase 11). */
+        .reveal .compact-table { width: 94%; font-size: 60%; line-height: 1.18; margin: 0.3em auto; }
+        .reveal .compact-table th, .reveal .compact-table td { padding: 0.18em 0.4em; }
+        .reveal .compact-table code { white-space: nowrap; }
+        /* El botón de copiar se ubica en la esquina de .codeblock: el contenedor
+           tiene que medir lo mismo que el bloque para que el botón quede adentro. */
+        .reveal pre { width: 92%; font-size: 50%; margin: 0.4em auto; }
+        .reveal pre code { max-height: none; }
+        .reveal .codeblock { width: 92%; margin: 0.4em auto; }
+        .reveal .codeblock > pre { width: 100%; margin: 0; }
+        .reveal .codeblock > button { transform: scale(0.75); transform-origin: top right; }
+        .reveal .salida-nota { font-size: 80%; opacity: 0.7; margin: 0.1em 0 !important; }
+        .reveal .slide-copy ul ul { margin-top: 0.1em; }
+        #labs_clase h3 { font-size: 1.05em; }
+        /* Margen para que el botón de copiar no tape el final de las líneas. */
+        .reveal .codeblock > pre > code { padding-right: 2.6em; }
+        /* Salidas con líneas largas: letra más chica. */
+        #enlace_simbolico pre { font-size: 45%; }
+        /* Portada: repartir el título en dos líneas parejas. */
+        #inicio h4 { text-wrap: balance; }
+        #discos_fisicos .compact-table td:first-child { white-space: nowrap; }
+        #inicio h4 { text-wrap: balance; }
+        #labs_clase h3 { font-size: 1.05em; }
+
+/* Logo IDEP de la última diapositiva: es negro, se invierte en modo oscuro. */
+html.dark-theme #fin img { filter: invert(1); }
+        /* Clase 19: las salidas largas pasan a la línea siguiente en vez de mostrar barra. */
+        .reveal pre code.text { white-space: pre-wrap; }
+        /* Clase 19: ajustes por diapositiva. */
+        #tipos_de_registro .compact-table { font-size: 50%; line-height: 1.12; }
+        /* Bloques en dos columnas (el copiador envuelve cada pre en .codeblock). */
+        #solo_lo_que_importa .two-columns { width: 92%; margin: 0 auto; gap: 1rem; }
+        #solo_lo_que_importa .two-columns > div { flex: 1; min-width: 0; }
+        #solo_lo_que_importa .two-columns pre { width: 100%; margin: 0.4em 0; }
+        #a_quien_le_responde .slide-copy p { margin: 0.3em 0; }
+        #a_quien_le_responde pre { font-size: 44%; }
+        /* Salidas largas: letra apenas más chica para que no lleguen a los logos. */
+        #leer_la_respuesta_de_dig pre, #el_archivo_de_zona pre { font-size: 44%; }
+        #leer_la_respuesta_de_dig h3, #el_archivo_de_zona h3, #a_quien_le_responde h3 { margin-bottom: 8px; }
+        #probar_el_servidor pre, #usar_el_servidor_desde_el_cliente pre { font-size: 46%; }
+        #el_archivo_de_zona .slide-copy p { margin: 0.3em 0; }
+        /* Diagramas SVG con versión clara y oscura (como en las clases 13 y 18). */
+        .reveal img.diagrama { display: block; margin: 0.3em auto; max-height: 52vh; width: auto; max-width: 96%; }
+        .reveal img.diagrama.tema-oscuro { display: none; }
+        html.dark-theme .reveal img.diagrama.tema-claro { display: none; }
+        html.dark-theme .reveal img.diagrama.tema-oscuro { display: block; }
+        #recorrido_de_una_consulta img.diagrama { max-height: 57vh; }
+    </style>
+</head>
+
+<body>
+    <button class="theme-toggle" id="themeToggle" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+        <svg class="icon icon-sun visible" id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="icon icon-moon hidden" id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+    </button>
+
+    <div class="reveal">
+        <div class="slides">
+
+
+<section>
+<section id="inicio" data-state="customevent" data-transition="slide" data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain"><h3>Administración de servidores GNU/Linux</h3><h4>Clase 19: Resolución de nombres y DNS</h4><small><p>Módulo 2: Administración de Servidores</p></small></section>
+
+<section id="index" data-state="no_footer"><h3>Temas de la clase 19</h3>
+<div class="slide-copy"><ul><li><a href="#/que_es_el_dns">Qué es el DNS</a></li><li><a href="#/registros">Registros</a></li><li><a href="#/consultar_el_dns">Consultar el DNS</a></li><li><a href="#/un_servidor_dns_propio">Un servidor DNS propio</a></li><li><a href="#/labs">Actividades prácticas y laboratorios</a></li></ul><p><a href="?print-pdf">Exportar a PDF</a></p></div>
+</section>
+
+<section id="objetivos_de_la_clase" data-state="no_footer"><h3>Objetivos de la clase</h3>
+<div class="slide-copy"><p>Al finalizar vas a poder:</p></div>
+<div class="slide-copy"><ul>
+<li>Explicar el camino de una consulta DNS, desde tu equipo hasta el servidor que tiene la respuesta.</li>
+<li>Consultar registros con <code>dig</code> y <code>host</code> y leer lo que devuelven.</li>
+<li>Dejar un servidor DNS con una zona propia para la red del laboratorio.</li>
+<li>Diagnosticar por qué un nombre no resuelve.</li>
+</ul></div>
+</section>
+
+<section id="lo_que_ya_vimos" data-state="no_footer"><h3>Lo que ya vimos</h3>
+<div class="slide-copy"><ul>
+<li><a href="clase17.html#/puerta_de_enlace_y_dns">Clase 17</a>: el DNS traduce nombres a direcciones. En la VM es <code>10.0.2.3</code>.</li>
+<li><a href="clase17.html#/archivos_de_resolucion">Clase 17</a>: <code>/etc/hosts</code> y <code>/etc/resolv.conf</code>.</li>
+<li><a href="clase17.html#/probar_la_resolucion">Clase 17</a>: <code>getent hosts</code>, y que <code>/etc/hosts</code> se consulta antes que el DNS.</li>
+<li><a href="clase17.html#/puertos">Clase 17</a>: el puerto 53, en UDP y TCP.</li>
+<li><a href="clase10.html#/administrar_un_servicio">Clase 10</a> y <a href="clase14.html#/por_programa_y_por_texto">clase 14</a>: <code>systemctl</code> y <code>journalctl -u</code>.</li>
+</ul></div>
+<aside class="notes"><p>en la clase 17 nos quedamos del lado del cliente y prometimos <code>dig</code> y <code>host</code> para hoy. Abre el tramo de servicios de red: es el primer servicio que instalamos para que lo usen otros equipos.</p>
+</aside>
+</section>
+</section>
+
+<section>
+<section id="que_es_el_dns" data-state="customevent"><h2>Qué es el DNS</h2>
+
+</section>
+
+<section id="nombres_en_lugar_de_numeros" data-state="no_footer"><h3>Nombres en lugar de direcciones IP</h3>
+<div class="slide-copy"><p>Los equipos se comunican por dirección IP. Las personas recordamos nombres.</p></div>
+<div class="slide-copy"><p>Con pocas máquinas alcanza <code>/etc/hosts</code>, pero hay que copiarlo en cada equipo y corregirlo en todos cuando algo cambia.</p></div>
+<div class="slide-copy"><p>El DNS (<em>Domain Name System</em>) es una agenda compartida: una base de datos repartida entre muchos servidores, que cualquier equipo puede consultar.</p></div>
+<div class="slide-copy"><ul>
+<li>Traduce nombres a direcciones. También dice quién recibe el correo de un dominio, o qué nombre tiene una dirección.</li>
+<li>Ningún servidor tiene la agenda completa. Cada organización administra su parte.</li>
+</ul></div>
+<aside class="notes"><p>así empezó Internet: un archivo <code>HOSTS.TXT</code> que se descargaba de un servidor central. Dejó de servir cuando la red creció, y en los años ochenta se diseñó el DNS. Si preguntan por la norma, son los RFC 1034 y 1035.</p>
+</aside>
+</section>
+
+<section id="como_se_lee_un_nombre" data-state="no_footer"><h3>Cómo se lee un nombre</h3>
+<div class="slide-copy"><p>De derecha a izquierda: <code>linux.idepba.com.ar.</code></p></div>
+<table class="compact-table">
+<thead>
+<tr>
+<th>Parte</th>
+<th>Qué es</th>
+<th>Quién la administra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.</code> (el punto final)</td>
+<td>la raíz</td>
+<td>IANA; 13 servidores raíz, de la <code>a</code> a la <code>m</code></td>
+</tr>
+<tr>
+<td><code>ar</code></td>
+<td>dominio de nivel superior</td>
+<td>NIC Argentina</td>
+</tr>
+<tr>
+<td><code>com.ar</code></td>
+<td>la zona donde se registran dominios</td>
+<td>NIC Argentina</td>
+</tr>
+<tr>
+<td><code>idepba.com.ar</code></td>
+<td>el dominio</td>
+<td>quien lo registró</td>
+</tr>
+<tr>
+<td><code>linux</code></td>
+<td>un nombre dentro del dominio</td>
+<td>quien administra <code>idepba.com.ar</code></td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><p>El nombre completo, con el punto final, se llama FQDN. Casi siempre el punto se omite; en la configuración de BIND importa.</p></div>
+<aside class="notes"><p>diagrama propuesto, sin hacer: el árbol de nombres con este ejemplo. Los 13 servidores raíz son nombres (<code>a.root-servers.net</code> a <code>m.root-servers.net</code>); detrás de cada uno hay muchas máquinas repartidas por el mundo. La lista está en <a href="https://www.iana.org/domains/root/servers" target="_blank" rel="noopener noreferrer">IANA</a>. Los dominios <code>.ar</code> se registran en <a href="https://nic.ar/" target="_blank" rel="noopener noreferrer">NIC Argentina</a>.</p>
+</aside>
+</section>
+
+<section id="zonas_y_delegacion" data-state="no_footer"><h3>Zonas y delegación</h3>
+<div class="slide-copy"><p>Cada nivel conoce solo al que le sigue.</p></div>
+<div class="slide-copy"><ul>
+<li>La raíz sabe qué servidores atienden <code>ar</code>.</li>
+<li>Los de <code>ar</code> saben qué servidores atienden <code>idepba.com.ar</code>.</li>
+<li>Los de <code>idepba.com.ar</code> tienen el dato de <code>linux</code>.</li>
+</ul></div>
+<div class="slide-copy"><p>Pasarle a otro la responsabilidad de una parte del árbol se llama delegar. La parte que administra un servidor es su zona.</p></div>
+<div class="slide-copy"><p>Registrar un dominio es conseguir esa delegación: decirle a NIC Argentina qué servidores van a responder por él.</p></div>
+<aside class="notes"><p>candidata a salir si hay que acortar. La idea de zona se necesita más adelante, cuando armamos <code>curso.internal</code>.</p>
+</aside>
+</section>
+
+<section id="dos_trabajos_distintos" data-state="no_footer"><h3>DNS Recursivo y autoritativo</h3>
+<div class="slide-copy"><ul>
+<li>Un servidor autoritativo tiene los datos de una zona. Responde por lo suyo y por nada más.</li>
+<li>Un servidor recursivo, o resolutor, no tiene datos propios. Recibe la pregunta del cliente, recorre el árbol hasta dar con el autoritativo y guarda la respuesta un tiempo.</li>
+</ul></div>
+<div class="slide-copy"><p>El <code>nameserver</code> de <code>/etc/resolv.conf</code> es un recursivo. Puede ser el del proveedor, el del router de casa o uno público como <code>1.1.1.1</code>, <code>8.8.8.8</code> o <code>9.9.9.9</code>.</p></div>
+<div class="slide-copy"><p>En la VM es <code>10.0.2.3</code>: VirtualBox, que le pasa la pregunta al resolutor del anfitrión.</p></div>
+<div class="slide-copy"><p>BIND puede hacer los dos trabajos, y hoy lo usamos para los dos.</p></div>
+<aside class="notes"><p>con anfitrión Windows, el <code>nameserver</code> de la VM puede ser otro: VirtualBox a veces entrega directamente los servidores DNS del anfitrión. Lo que vale es lo que muestra <code>cat /etc/resolv.conf</code>.</p>
+</aside>
+</section>
+
+<section id="el_recorrido_de_una_consulta" data-state="no_footer"><h3>El recorrido de una consulta</h3>
+<div class="slide-copy"><p>Un programa pide <code>linux.idepba.com.ar</code>:</p></div>
+<div class="slide-copy"><ol>
+<li>El sistema mira <code><a href="clase17.html#/archivos_de_resolucion" target="_blank">/etc/hosts</a></code>. Si está ahí, termina.</li>
+<li>Si no está, le pregunta al recursivo de <code><a href="clase17.html#/archivos_de_resolucion" target="_blank">/etc/resolv.conf</a></code>.</li>
+<li>El recursivo le pregunta a un servidor raíz, que contesta: «no lo tengo, <code>ar</code> lo atienden estos».</li>
+<li>Le pregunta a uno de <code>ar</code>: «<code>idepba.com.ar</code> lo atienden estos».</li>
+<li>Le pregunta al autoritativo de <code>idepba.com.ar</code>, que tiene el dato.</li>
+<li>El recursivo le contesta al cliente y guarda la respuesta.</li>
+</ol></div>
+<div class="slide-copy"><p>Si otro cliente pregunta lo mismo enseguida, el recursivo contesta con lo guardado y se saltea los pasos 3 a 5.</p></div>
+<aside class="notes"><p>el diagrama está en la diapositiva siguiente. En la práctica el recorrido completo pasa poco: los <code>NS</code> de <code>ar</code> y de <code>com.ar</code> tienen TTL de horas (7200 segundos el 2026-11-11), así que un resolutor con uso los tiene en la caché y va directo al autoritativo de <code>idepba.com.ar</code>. Desde la raíz se arranca con la caché vacía, como en un BIND recién instalado; el punto de partida es la lista de servidores raíz que trae el programa, que en Debian se incluye desde <code>named.conf.root-hints</code>. Sin esa lista no sabría a quién preguntar: para pedir los <code>NS</code> de <code>idepba.com.ar</code> hay que preguntárselo a la zona de arriba. <code>com.ar</code> es una zona aparte de <code>ar</code>, pero la atienden los mismos servidores, y por eso <code>ar</code> deriva directo a <code>idepba.com.ar</code>. Los resolutores actuales, BIND incluido, no le mandan el nombre completo a cada nivel: a la raíz le preguntan solo por <code>ar</code> (<em>QNAME minimization</em>, RFC 9156). Si la red deja salir al puerto 53, <code>dig +trace linux.idepba.com.ar</code> muestra el recorrido real, haciendo el trabajo del recursivo. En la red de la prueba no anduvo: los servidores raíz dieron <code>connection refused</code>. Conviene probarlo en el aula antes de mostrarlo.</p>
+</aside>
+</section>
+
+<section id="recorrido_de_una_consulta" data-state="no_footer"><h3>Recorrido de una consulta</h3>
+<img src="img/c19/recorrido-consulta.svg" alt="Recorrido de una consulta: en tu equipo, un programa pide linux.idepba.com.ar y primero se mira /etc/hosts; si no está, la pregunta va al recursivo de /etc/resolv.conf, que tiene una caché; el recursivo le pregunta a la raíz, que contesta que ar lo atienden otros servidores; a los de ar, que derivan a los de idepba.com.ar; y al autoritativo de idepba.com.ar, que tiene el dato; la respuesta vuelve al equipo y queda en la caché" class="diagrama tema-claro"><img src="img/c19/recorrido-consulta-oscuro.svg" alt="Recorrido de una consulta: en tu equipo, un programa pide linux.idepba.com.ar y primero se mira /etc/hosts; si no está, la pregunta va al recursivo de /etc/resolv.conf, que tiene una caché; el recursivo le pregunta a la raíz, que contesta que ar lo atienden otros servidores; a los de ar, que derivan a los de idepba.com.ar; y al autoritativo de idepba.com.ar, que tiene el dato; la respuesta vuelve al equipo y queda en la caché" class="diagrama tema-oscuro">
+<div class="slide-copy"><ul>
+<li>La raíz y los servidores de <code>ar</code> no tienen el dato: dicen a quién preguntarle.</li>
+<li>El autoritativo de <code>idepba.com.ar</code> tiene la respuesta, y el recursivo la guarda.</li>
+</ul></div>
+<aside class="notes"><p>el diagrama muestra la caché vacía. Con <code>ar</code> y <code>com.ar</code> guardados, el recursivo empieza directamente por el paso 5.</p>
+</aside>
+</section>
+<section id="cache_y_ttl" data-state="no_footer"><h3>Caché y TTL</h3>
+<div class="slide-copy"><p>Cada respuesta trae un TTL (<em>time to live</em>): los segundos que se puede guardar sin volver a preguntar.</p></div>
+<div class="slide-copy"><ul>
+<li>Con un TTL alto hay menos consultas, y un cambio tarda más en verse.</li>
+<li>Con un TTL bajo el cambio se ve rápido, y hay más consultas.</li>
+<li>También se guarda la respuesta «ese nombre no existe».</li>
+</ul></div>
+<div class="slide-copy"><p>Por eso se dice que un cambio de DNS «tarda en propagarse»: cada recursivo sigue usando lo que tiene guardado hasta que vence el TTL.</p></div>
+<aside class="notes"><p>antes de mudar un servicio de dirección conviene bajar el TTL unos días antes. La caché está en el recursivo. Debian y Rocky servidor no guardan nada en el cliente; Ubuntu sí, con systemd-resolved.</p>
+</aside>
+</section>
+
+<section id="consultas" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Qué es el DNS y por qué no alcanza <code>/etc/hosts</code></li>
+<li>Cómo se lee un nombre: zonas y delegación</li>
+<li>Servidor autoritativo y servidor recursivo</li>
+<li>El recorrido de una consulta</li>
+<li>Caché y TTL</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="registros" data-state="customevent"><h2>Registros</h2>
+
+</section>
+
+<section id="que_guarda_una_zona" data-state="no_footer"><h3>Qué guarda una zona</h3>
+<div class="slide-copy"><p>Una zona es una lista de registros. Cada registro tiene cinco partes:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>debian.org.		3599	IN	A	151.101.2.132</code></pre>
+<table class="compact-table">
+<thead>
+<tr>
+<th>Parte</th>
+<th>En el ejemplo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre</td>
+<td><code>debian.org.</code></td>
+<td>de quién habla el registro</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td><code>3599</code></td>
+<td>cuántos segundos se puede guardar</td>
+</tr>
+<tr>
+<td>Clase</td>
+<td><code>IN</code></td>
+<td>Internet; siempre es esta</td>
+</tr>
+<tr>
+<td>Tipo</td>
+<td><code>A</code></td>
+<td>qué clase de dato es</td>
+</tr>
+<tr>
+<td>Dato</td>
+<td><code>151.101.2.132</code></td>
+<td>el valor</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes"><p>la línea es real, de <code>dig debian.org</code>. El mismo formato sirve para leer una respuesta de <code>dig</code> y para escribir un archivo de zona.</p>
+</aside>
+</section>
+
+<section id="tipos_de_registro" data-state="no_footer"><h3>Tipos de registro</h3>
+<table class="compact-table">
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Qué guarda</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A</code></td>
+<td>la dirección IPv4 de un nombre</td>
+<td><code>debian.org.</code> → <code>151.101.2.132</code></td>
+</tr>
+<tr>
+<td><code>AAAA</code></td>
+<td>la dirección IPv6 de un nombre</td>
+<td></td>
+</tr>
+<tr>
+<td><code>CNAME</code></td>
+<td>un alias: un nombre que lleva a otro nombre</td>
+<td><code>linux.idepba.com.ar.</code> → <code>kity-linuxero.github.io.</code></td>
+</tr>
+<tr>
+<td><code>MX</code></td>
+<td>el servidor de correo del dominio, con su prioridad</td>
+<td><code>debian.org.</code> → <code>0 mailly.debian.org.</code></td>
+</tr>
+<tr>
+<td><code>NS</code></td>
+<td>los servidores de nombres de la zona</td>
+<td><code>idepba.com.ar.</code> → <code>julio.ns.cloudflare.com.</code></td>
+</tr>
+<tr>
+<td><code>TXT</code></td>
+<td>texto libre</td>
+<td><code>"v=spf1 include:_spf.debian.org ~all"</code></td>
+</tr>
+<tr>
+<td><code>PTR</code></td>
+<td>el nombre de una dirección</td>
+<td><code>1.1.1.1</code> → <code>one.one.one.one.</code></td>
+</tr>
+<tr>
+<td><code>SOA</code></td>
+<td>los datos de la zona: servidor principal, serial y tiempos</td>
+<td>lo vemos al escribir la zona</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes"><p>todos los ejemplos son respuestas reales de la prueba. <code>AAAA</code> quedó sin ejemplo porque en el contenedor esa consulta no devolvió nada; se completa en la VM. <code>TXT</code> se usa para verificar que un dominio es tuyo y para decir qué servidores pueden mandar correo en su nombre (SPF). Si preguntan por el correo: <code>MX</code> es lo único que vemos hoy, y recordar que el curso no arma un servidor de correo.</p>
+</aside>
+</section>
+</section>
+
+<section>
+<section id="consultar_el_dns" data-state="customevent"><h2>Consultar el DNS</h2>
+
+</section>
+
+<section id="tres_herramientas" data-state="no_footer"><h3>Tres herramientas</h3>
+<div class="slide-copy"><ul>
+<li><a href="https://manpages.debian.org/trixie/manpages/getent.1.es.html" target="_blank" rel="noopener noreferrer"><code>getent hosts</code></a> resuelve como lo hacen los programas: primero <code>/etc/hosts</code> y después el DNS. La vimos en la <a href="clase17.html#/probar_la_resolucion">clase 17</a>.</li>
+<li><a href="https://manpages.debian.org/trixie/bind9-host/host.1.en.html" target="_blank" rel="noopener noreferrer"><code>host</code></a> hace una consulta DNS y contesta en pocas líneas.</li>
+<li><a href="https://manpages.debian.org/trixie/bind9-dnsutils/dig.1.en.html" target="_blank" rel="noopener noreferrer"><code>dig</code></a> hace la misma consulta y muestra la respuesta completa. Es la herramienta de diagnóstico.</li>
+</ul></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ host debian.org
+debian.org has address 151.101.2.132
+debian.org mail is handled by 0 mailly.debian.org.</code></pre>
+<div class="slide-copy"><p><code>host</code> y <code>dig</code> le preguntan directo al DNS y no miran <code>/etc/hosts</code>. Si <code>getent hosts</code> da un resultado y <code>dig</code> da otro, la diferencia está en <code>/etc/hosts</code>.</p></div>
+<div class="slide-copy"><p>En Debian vienen en los paquetes <code>bind9-host</code> y <code>bind9-dnsutils</code>. En Rocky, en <code>bind-utils</code>.</p></div>
+<aside class="notes"><p>la VM Debian ya los tiene (inventario de la clase 17); en la Rocky hay que instalar <code>bind-utils</code>. <a href="https://manpages.debian.org/trixie/bind9-dnsutils/nslookup.1.en.html" target="_blank" rel="noopener noreferrer"><code>nslookup</code></a> también viene en <code>bind9-dnsutils</code> y es lo que trae Windows; alcanza con nombrarlo. A mostrar en la VM: un nombre que esté en <code>/etc/hosts</code>, con <code>getent hosts</code> y con <code>dig</code>. La salida de <code>host</code> está recortada: trae cuatro direcciones y tres servidores de correo, porque sin pedirle nada más muestra los dos tipos. Un mismo nombre puede tener varias direcciones. Para un nombre que no existe dice <code>Host no-existe-este-nombre.debian.org not found: 3(NXDOMAIN)</code>.</p>
+</aside>
+</section>
+
+<section id="leer_la_respuesta_de_dig" data-state="no_footer"><h3>Leer la respuesta de dig</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig debian.org
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 28343
+;; flags: qr rd ra; QUERY: 1, ANSWER: 4, AUTHORITY: 0, ADDITIONAL: 1
+
+;; QUESTION SECTION:
+;debian.org.			IN	A
+
+;; ANSWER SECTION:
+debian.org.		3599	IN	A	151.101.2.132
+debian.org.		3599	IN	A	151.101.66.132
+debian.org.		3599	IN	A	151.101.194.132
+debian.org.		3599	IN	A	151.101.130.132
+
+;; Query time: 2 msec
+;; SERVER: 10.0.2.3#53(10.0.2.3) (UDP)</code></pre>
+<div class="slide-copy"><ul>
+<li><code>status</code> dice cómo salió la consulta. <code>NOERROR</code> es que hubo respuesta.</li>
+<li><code>QUESTION</code> es lo que se preguntó y <code>ANSWER</code>, los registros que volvieron.</li>
+<li><code>SERVER</code> es quién contestó: el <code>nameserver</code> de <code>/etc/resolv.conf</code>.</li>
+</ul></div>
+<aside class="notes"><p>salida recortada: se sacaron las primeras líneas, el bloque <code>OPT PSEUDOSECTION</code> y las de <code>WHEN</code> y <code>MSG SIZE</code>. En la prueba <code>SERVER</code> decía <code>127.0.0.11</code>. Las líneas que empiezan con <code>;</code> son comentarios de <code>dig</code>. <code>flags</code>: <code>rd</code> es que pedimos recursión y <code>ra</code>, que el servidor la ofrece; <code>aa</code> aparece más adelante, con nuestro servidor.</p>
+</aside>
+</section>
+
+<section id="solo_lo_que_importa" data-state="no_footer"><h3>Resumen consulta dig</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig +short debian.org
+151.101.2.132
+151.101.194.132
+151.101.66.132
+151.101.130.132</code></pre>
+<div class="slide-copy"><p>Después del nombre va el tipo de registro. Sin tipo, <code>dig</code> pide <code>A</code>.</p></div>
+<div class="two-columns">
+<div><pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig +short debian.org MX
+0 muffat.debian.org.
+0 mailly.debian.org.
+0 mitropoulos.debian.org.</code></pre></div>
+<div><pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig +short debian.org NS
+nsp.dnsnode.net.
+dns4.easydns.info.
+sec1.rcode0.net.
+sec2.rcode0.net.</code></pre></div>
+</div>
+<div class="slide-copy"><p><code>+short</code> deja solo el dato. Sirve para mirar rápido y para usar en un script.</p></div>
+<aside class="notes"><p>el orden de las direcciones cambia entre una consulta y otra: el servidor las rota para repartir la carga. Si <code>+short</code> no imprime nada, no dice por qué; ahí se vuelve a la salida completa y se mira <code>status</code>.</p>
+</aside>
+</section>
+
+<section id="alias_y_consulta_inversa" data-state="no_footer"><h3>Alias y consulta inversa</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig +short linux.idepba.com.ar
+kity-linuxero.github.io.
+185.199.111.153
+185.199.110.153
+185.199.109.153
+185.199.108.153</code></pre>
+<div class="slide-copy"><p>El sitio del curso es un alias (<code>CNAME</code>): el nombre lleva a otro nombre, y ese tiene las direcciones.</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig +short -x 1.1.1.1
+one.one.one.one.</code></pre>
+<div class="slide-copy"><p><code>-x</code> pregunta al revés: qué nombre tiene una dirección. Es una consulta de tipo <code>PTR</code>.</p></div>
+<aside class="notes"><p>en la salida completa se ve la línea <code>linux.idepba.com.ar. 29 IN CNAME kity-linuxero.github.io.</code>, con un TTL de 29 segundos. Para la inversa <code>dig</code> arma el nombre <code>1.1.1.1.in-addr.arpa</code>: la dirección al revés dentro de un dominio especial. No toda dirección tiene <code>PTR</code>; lo carga quien administra el bloque de direcciones. Para que las direcciones de nuestra red tengan nombre haría falta una zona inversa en el servidor; queda como paso opcional del laboratorio.</p>
+</aside>
+</section>
+
+<section id="el_ttl_baja" data-state="no_footer"><h3>El TTL baja</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig +noall +answer debian.org
+debian.org.		3599	IN	A	151.101.130.132
+debian.org.		3599	IN	A	151.101.66.132
+
+$ sleep 5; dig +noall +answer debian.org
+debian.org.		3594	IN	A	151.101.194.132
+debian.org.		3594	IN	A	151.101.66.132</code></pre>
+<div class="slide-copy"><p>Cinco segundos después, el TTL bajó cinco. La segunda respuesta salió de la caché del recursivo, que va descontando el tiempo que le queda.</p></div>
+<div class="slide-copy"><p><code>+noall +answer</code> muestra solo la sección de respuesta.</p></div>
+<aside class="notes"><p>salida recortada a dos de las cuatro direcciones. Candidata a salir si hay que acortar: se puede contar sobre la diapositiva «Leer la respuesta de dig». A comprobar en la VM que el proxy de VirtualBox se comporte igual.</p>
+</aside>
+</section>
+
+<section id="que_contesto_el_servidor" data-state="no_footer"><h3>Qué contestó el servidor</h3>
+<table class="compact-table">
+<thead>
+<tr>
+<th><code>status</code></th>
+<th>Qué significa</th>
+<th>Qué mirar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NOERROR</code></td>
+<td>hubo respuesta</td>
+<td>si <code>ANSWER</code> es 0, el nombre existe pero no tiene ese tipo de registro</td>
+</tr>
+<tr>
+<td><code>NXDOMAIN</code></td>
+<td>el nombre no existe</td>
+<td>el nombre mal escrito, o falta en la zona</td>
+</tr>
+<tr>
+<td><code>SERVFAIL</code></td>
+<td>el servidor no pudo resolver</td>
+<td>una zona con errores, o un reenviador que no contesta</td>
+</tr>
+<tr>
+<td><code>REFUSED</code></td>
+<td>el servidor no acepta consultas de ese cliente</td>
+<td>la lista de clientes permitidos</td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><p>Y cuando no contesta nadie:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>;; communications error to 192.168.50.10#53: connection refused</code></pre>
+<div class="slide-copy"><p>El servicio está caído, la dirección está mal o hay un firewall en el medio.</p></div>
+<aside class="notes"><p>los cuatro <code>status</code> y el <code>connection refused</code> salieron en la prueba; este último con el servicio detenido, en la respuesta a <code>dig @192.168.50.10 rocky.curso.internal</code>, que además agrega <code>no servers could be reached</code>. Con una dirección donde no hay nadie, el mensaje es <code>timed out</code>. En la red de la prueba, <code>dig @1.1.1.1 debian.org</code> dio <code>connection refused</code>: esa red no deja salir al puerto 53 de servidores externos. Si en el aula pasa lo mismo, es un buen ejemplo. <code>dig @servidor nombre</code> le pregunta a ese servidor en lugar de al de <code>/etc/resolv.conf</code>; se explica en «Probar el servidor».</p>
+</aside>
+</section>
+<section id="consultas_2" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Las partes de un registro y los tipos más comunes</li>
+<li><code>getent hosts</code>, <code>host</code> y <code>dig</code></li>
+<li>Leer la respuesta de <code>dig</code></li>
+<li><code>+short</code>, consulta por tipo e inversa con <code>-x</code></li>
+<li><code>NOERROR</code>, <code>NXDOMAIN</code>, <code>SERVFAIL</code> y <code>REFUSED</code></li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="un_servidor_dns_propio" data-state="customevent"><h2>Un servidor DNS propio</h2>
+
+</section>
+
+<section id="para_que_un_servidor_propio" data-state="no_footer"><h3>Para qué un servidor propio</h3>
+<div class="slide-copy"><ul>
+<li>Los equipos de la red interna tienen nombre sin tocar <code>/etc/hosts</code> en cada uno.</li>
+<li>Hay una caché cerca: lo que ya se preguntó no vuelve a salir a Internet.</li>
+<li>Decidimos a quién se le responde.</li>
+</ul></div>
+<div class="slide-copy"><p>BIND 9 es el servidor DNS clásico y lo traen todas las distribuciones. Lo desarrolla el ISC (<em>Internet Systems Consortium</em>), una organización sin fines de lucro. El programa se llama <code>named</code>.</p></div>
+<div class="slide-copy"><p>No es el único: en la diapositiva siguiente hay otros.</p></div>
+<aside class="notes"><p>BIND es el que pide la currícula. El ISC también opera uno de los servidores raíz (<code>f.root-servers.net</code>) y desarrolla Kea, un servidor DHCP. Un ejemplo cercano de DNS interno: la intranet o las impresoras de una oficina, que tienen nombre adentro y no existen afuera.</p>
+</aside>
+</section>
+
+<section id="otros_servidores_dns" data-state="no_footer"><h3>Otros servidores DNS</h3>
+<table class="compact-table">
+<thead>
+<tr>
+<th>Servidor</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/NLnetLabs/unbound" target="_blank" rel="noopener noreferrer">Unbound</a></td>
+<td>Solo recursivo: resuelve para los clientes, guarda en caché y valida DNSSEC. No es para publicar zonas.</td>
+</tr>
+<tr>
+<td><a href="https://thekelleys.org.uk/dnsmasq/doc.html" target="_blank" rel="noopener noreferrer">dnsmasq</a></td>
+<td>DNS y DHCP livianos para redes chicas. Está dentro de muchos routers hogareños y de Pi-hole.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/PowerDNS/pdns" target="_blank" rel="noopener noreferrer">PowerDNS</a></td>
+<td>Autoritativo y recursivo, como programas separados. Las zonas pueden estar en una base de datos; lo usan proveedores de hosting.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/TechnitiumSoftware/DnsServer" target="_blank" rel="noopener noreferrer">Technitium DNS</a></td>
+<td>Autoritativo y recursivo con panel web, bloqueo de publicidad, DoT y DoH. Corre en Linux, Windows y Docker.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/coredns/coredns" target="_blank" rel="noopener noreferrer">CoreDNS</a></td>
+<td>Se arma con plugins. Es el DNS interno de Kubernetes.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nextdns/nextdns" target="_blank" rel="noopener noreferrer">NextDNS</a></td>
+<td>Servicio en la nube que filtra publicidad, rastreadores y sitios maliciosos. En GitHub está el cliente que se instala en el equipo o el router.</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes"><p>cada nombre lleva a su repositorio. dnsmasq no está en GitHub: el código se publica en el sitio de su autor, que es el enlace. Unbound es el resolutor que usan FreeBSD y OpenBSD de fábrica, y Pi-hole lo recomienda como recursivo propio. NextDNS no se instala como servidor: es un resolutor público con filtros, en la línea de <code>1.1.1.1</code> o <code>9.9.9.9</code>. Hoy instalamos BIND porque hace los dos trabajos y es el que pide la currícula.</p>
+</aside>
+</section>
+
+<section id="lo_que_vamos_a_armar" data-state="no_footer"><h3>Lo que vamos a armar</h3>
+<table class="compact-table">
+<thead>
+<tr>
+<th>Equipo</th>
+<th>Dirección</th>
+<th>Papel</th>
+<th>Nombres</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Debian</td>
+<td><code>192.168.50.10</code></td>
+<td>servidor DNS</td>
+<td><code>debian</code>, <code>ns</code> y el alias <code>www</code></td>
+</tr>
+<tr>
+<td>Rocky</td>
+<td><code>192.168.50.20</code></td>
+<td>cliente</td>
+<td><code>rocky</code></td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><ul>
+<li>La zona es <code>curso.internal</code>, sobre la <a href="clase17.html#/diseno_de_red_de_labs">red interna</a> de las VM.</li>
+<li>Lo que sea de esa zona lo responde nuestro servidor. El resto lo reenvía.</li>
+</ul></div>
+<div class="slide-copy"><p><code>.internal</code> está reservado para redes privadas: nunca va a existir en Internet. <code>.local</code> no conviene, porque lo usa otro mecanismo de nombres.</p></div>
+<aside class="notes"><p>diagrama propuesto, sin hacer: las dos VM, la zona y la flecha del reenvío. La reserva de <code>.internal</code> es una <a href="https://www.icann.org/en/board-activities-and-meetings/materials/approved-resolutions-special-meeting-of-the-icann-board-29-07-2024-en" target="_blank" rel="noopener noreferrer">resolución de ICANN</a> de julio de 2024. <code>.local</code> lo usa mDNS, el descubrimiento automático de equipos e impresoras. El nombre de la zona y cuál VM es el servidor están para decidir en el plan. El servidor es Debian porque Rocky tiene firewalld activo y habría que abrir el 53, tema de la clase 22.</p>
+</aside>
+</section>
+
+<section id="instalar_bind" data-state="no_footer"><h3>Instalar BIND</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo apt install bind9
+$ named -v
+BIND 9.20.30-1~deb13u1-Debian (Stable Release) &lt;id:&gt;</code></pre>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo ss -tulpn | grep ':53 '
+udp   UNCONN 0      0          127.0.0.1:53         0.0.0.0:*
+udp   UNCONN 0      0      192.168.50.10:53         0.0.0.0:*
+udp   UNCONN 0      0          10.0.2.15:53         0.0.0.0:*
+tcp   LISTEN 0      10         127.0.0.1:53         0.0.0.0:*
+tcp   LISTEN 0      10     192.168.50.10:53         0.0.0.0:*
+tcp   LISTEN 0      10         10.0.2.15:53         0.0.0.0:*</code></pre>
+<div class="slide-copy"><ul>
+<li>El servicio se llama <code>named</code> y corre con el usuario <code>bind</code>.</li>
+<li>Queda escuchando en el puerto 53, en UDP y TCP, en todas las direcciones del equipo.</li>
+<li>Recién instalado ya resuelve nombres de Internet para los equipos de sus redes.</li>
+</ul></div>
+<aside class="notes"><p>salida de <code>ss</code> sin las líneas de IPv6, reordenada y sin la columna del proceso; <code>10.0.2.15</code> era <code>192.168.60.10</code> en el contenedor. <code>named.service</code> tiene el alias <code>bind9.service</code>, arranca con <code>named -f -u bind</code> y también abre el 953 solo en <code>127.0.0.1</code>, para <code>rndc</code>. En el contenedor no hay systemd: <code>systemctl status named</code> y el arranque automático se comprueban en la VM. Las consultas comunes van por UDP; TCP se usa para respuestas grandes y para copiar zonas entre servidores. La tercera viñeta es el comportamiento documentado (recursión permitida para <code>localnets</code> y <code>localhost</code>); en la red de la prueba no se pudo ver porque el puerto 53 hacia afuera está cerrado.</p>
+</aside>
+</section>
+
+<section id="donde_esta_la_configuracion" data-state="no_footer"><h3>Dónde está la configuración</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ ls -l /etc/bind
+-rw-r--r-- 1 root bind 455 Oct 20 15:22 named.conf
+-rw-r--r-- 1 root bind  42 Oct 20 15:22 named.conf.local
+-rw-r--r-- 1 root bind  43 Oct 20 15:22 named.conf.options
+-rw-r--r-- 1 root bind 116 Oct 20 15:22 named.conf.root-hints
+-rw-r----- 1 bind bind 100 Nov 11 02:02 rndc.key</code></pre>
+<div class="slide-copy"><ul>
+<li><a href="https://manpages.debian.org/trixie/bind9/named.conf.5.en.html" target="_blank" rel="noopener noreferrer"><code>named.conf</code></a> solo incluye a los otros tres. No se toca.</li>
+<li><code>named.conf.options</code>: las opciones generales del servidor.</li>
+<li><code>named.conf.local</code>: nuestras zonas.</li>
+</ul></div>
+<div class="slide-copy"><p>Cada instrucción termina con punto y coma, también las que cierran con llave.</p></div>
+<aside class="notes"><p>en Debian 13 el directorio trae menos archivos que en versiones anteriores: no están <code>named.conf.default-zones</code> ni los <code>db.local</code>, <code>db.127</code> y demás, que aparecen en muchos tutoriales. <code>named.conf.options</code> trae una sola opción, <code>directory "/var/cache/bind"</code>. <code>rndc.key</code> es la clave con la que <code>rndc</code> le da órdenes a <code>named</code>. En Rocky el paquete es <code>bind</code>, todo va en un solo archivo, <code>/etc/named.conf</code>, las zonas en <code>/var/named/</code> y el usuario es <code>named</code>; de fábrica escucha solo en <code>127.0.0.1</code> y firewalld tiene cerrado el 53. Lo de Rocky sale de la documentación, sin probar en la VM.</p>
+</aside>
+</section>
+
+<section id="reenviar_lo_que_no_es_nuestro" data-state="no_footer"><h3>Reenviar lo que no es nuestro</h3>
+<div class="slide-copy"><p>En <code>/etc/bind/named.conf.options</code>:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>options {
+    directory "/var/cache/bind";
+
+    forwarders { 10.0.2.3; };
+};</code></pre>
+<div class="slide-copy"><p>Un reenviador (<em>forwarder</em>) es otro resolutor al que nuestro servidor le pasa las preguntas que no puede contestar solo. Guarda la respuesta y la entrega.</p></div>
+<div class="slide-copy"><ul>
+<li>Ponemos el <code>nameserver</code> que ya figura en <code>/etc/resolv.conf</code> de la VM.</li>
+<li>Sin <code>forwarders</code>, BIND recorre el árbol por su cuenta desde la raíz. Para eso necesita salir al puerto 53 de Internet, y muchas redes no lo permiten.</li>
+</ul></div>
+<aside class="notes"><p>en la prueba, con <code>1.1.1.1</code> y <code>9.9.9.9</code> como reenviadores, y también sin reenviadores, las consultas a Internet dieron <code>SERVFAIL</code>: esa red rechaza el puerto 53 hacia afuera. Con el resolutor de la red como reenviador anduvo. Falta repetirlo en la VM con <code>10.0.2.3</code>. Si ahí diera <code>SERVFAIL</code>, mirar la validación DNSSEC, que viene activa (<code>dnssec-validation auto</code>): con un reenviador que no devuelve las firmas hay que ponerla en <code>no</code>. En el contenedor funcionó con las dos. Con el reenviador caído, lo de la zona propia sigue respondiendo y lo demás da <code>SERVFAIL</code> después de unos segundos.</p>
+</aside>
+</section>
+
+<section id="declarar_la_zona" data-state="no_footer"><h3>Declarar la zona</h3>
+<div class="slide-copy"><p>En <code>/etc/bind/named.conf.local</code> se le dice a BIND que tiene una zona y en qué archivo están sus registros:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>zone "curso.internal" {
+    type primary;
+    file "/etc/bind/db.curso.internal";
+};</code></pre>
+<div class="slide-copy"><ul>
+<li><code>type primary</code>: este servidor tiene la copia original de la zona.</li>
+<li><code>file</code>: el archivo de zona, que escribimos a continuación.</li>
+</ul></div>
+<aside class="notes"><p>en documentación más vieja <code>primary</code> aparece como <code>master</code> y el secundario como <code>slave</code>; BIND acepta los dos. El nombre <code>db.algo</code> es una costumbre. En Debian las zonas propias van en <code>/etc/bind/</code>; <code>/var/cache/bind</code> es para las que el servidor copia de otro.</p>
+</aside>
+</section>
+
+<section id="el_archivo_de_zona" data-state="no_footer"><h3>El archivo de zona</h3>
+<div class="slide-copy"><p><code>/etc/bind/db.curso.internal</code>:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$TTL 3600
+@       IN  SOA  ns.curso.internal. admin.curso.internal. (
+                 2026111001 ; serial
+                 3600       ; refresh
+                 900        ; retry
+                 604800     ; expire
+                 3600 )     ; TTL negativo
+
+@       IN  NS     ns.curso.internal.
+ns      IN  A      192.168.50.10
+debian  IN  A      192.168.50.10
+rocky   IN  A      192.168.50.20
+www     IN  CNAME  debian</code></pre>
+<div class="slide-copy"><ul>
+<li><code>$TTL</code> es el TTL de los registros que no indican uno. <code>@</code> es el nombre de la zona.</li>
+<li><code>SOA</code> abre la zona: el servidor principal, el correo de quien la administra y el serial.</li>
+<li><code>NS</code> dice qué servidor atiende la zona. Después va un registro por nombre.</li>
+</ul></div>
+<aside class="notes"><p>el correo va con punto en lugar de arroba: <code>admin.curso.internal.</code> es <code>admin@curso.internal</code>. Los cuatro tiempos del <code>SOA</code> son para los servidores secundarios, salvo el último, que es cuánto se guarda un «no existe». Para la clase alcanza con decir que se copian tal cual. El <code>;</code> empieza un comentario. <code>www</code> queda como alias de <code>debian</code>: puede servir para el sitio de la clase 20.</p>
+</aside>
+</section>
+
+<section id="el_punto_final_y_el_serial" data-state="no_footer"><h3>El punto final y el serial</h3>
+<div class="slide-copy"><p>Un nombre sin punto final se completa con el nombre de la zona. <code>debian</code> es <code>debian.curso.internal.</code></p></div>
+<div class="slide-copy"><p>Si falta el punto en un nombre completo, se completa igual:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>www     IN  CNAME  debian.curso.internal</code></pre>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig @192.168.50.10 +noall +answer www.curso.internal
+www.curso.internal.	3600	IN	CNAME	debian.curso.internal.curso.internal.</code></pre>
+<div class="slide-copy"><p>El serial es el número de versión de la zona. Se sube en cada cambio. La costumbre es fecha y contador: <code>2026111001</code>.</p></div>
+<aside class="notes"><p>probado: con ese <code>CNAME</code> sin punto, <code>named-checkzone</code> dice <code>OK</code> y la consulta termina en <code>NXDOMAIN</code>. En un <code>NS</code> sin punto sí avisa: <code>NS 'ns.curso.internal.curso.internal' has no address records</code>. Sobre el serial: en un servidor solo, un registro nuevo se carga al recargar aunque el serial no cambie, y <code>named</code> deja en el log <code>zone serial (2026111001) unchanged. zone may fail to transfer to secondaries</code>. Los secundarios miran el serial para saber si tienen que copiar la zona de nuevo. Conviene subirlo siempre, por hábito, y no decir que sin eso el cambio no se aplica.</p>
+</aside>
+</section>
+
+<section id="comprobar_y_recargar" data-state="no_footer"><h3>Comprobar y recargar</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo named-checkconf
+$ sudo named-checkzone curso.internal /etc/bind/db.curso.internal
+zone curso.internal/IN: loaded serial 2026111001
+OK
+$ sudo systemctl reload named</code></pre>
+<div class="slide-copy"><ul>
+<li><a href="https://manpages.debian.org/trixie/bind9-utils/named-checkconf.1.en.html" target="_blank" rel="noopener noreferrer"><code>named-checkconf</code></a> revisa la configuración. Si está bien, no imprime nada.</li>
+<li><a href="https://manpages.debian.org/trixie/bind9-utils/named-checkzone.1.en.html" target="_blank" rel="noopener noreferrer"><code>named-checkzone</code></a> revisa un archivo de zona.</li>
+<li>Es el mismo hábito que <code>sshd -t</code> en la <a href="clase18.html#/comprobar_y_recargar">clase 18</a>: comprobar antes de recargar.</li>
+</ul></div>
+<div class="slide-copy"><p>Con un error, dicen el archivo y la línea:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>/etc/bind/named.conf.local:3: missing ';' before 'file'</code></pre>
+<aside class="notes"><p>los dos errores más comunes, probados: el punto y coma que falta, y una dirección mal escrita en la zona (<code>near '192.168.50.300': bad dotted quad</code>). <code>named-checkconf -z</code> revisa la configuración y todas las zonas de una vez. Si se recarga con un error en la zona, <code>named</code> sigue sirviendo la versión anterior y lo anota en el log. Si en cambio se reinicia el servicio, esa zona no carga y sus nombres dan <code>SERVFAIL</code>. <code>systemctl reload named</code> ejecuta <code>rndc reload</code>. En el contenedor se corrió como root; ver en la VM si <code>named-checkconf</code> necesita <code>sudo</code>.</p>
+</aside>
+</section>
+
+<section id="probar_el_servidor" data-state="no_footer"><h3>Probar el servidor</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig @192.168.50.10 rocky.curso.internal
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 21774
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; ANSWER SECTION:
+rocky.curso.internal.	3600	IN	A	192.168.50.20
+
+;; Query time: 1 msec
+;; SERVER: 192.168.50.10#53(192.168.50.10) (UDP)</code></pre>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig @192.168.50.10 +short www.curso.internal
+debian.curso.internal.
+192.168.50.10</code></pre>
+<div class="slide-copy"><ul>
+<li><code>@192.168.50.10</code> le pregunta a nuestro servidor.</li>
+<li>En <code>flags</code> aparece <code>aa</code> (<em>authoritative answer</em>): el servidor responde con datos propios.</li>
+<li>El alias <code>www</code> lleva a <code>debian</code>, y de ahí sale la dirección.</li>
+</ul></div>
+<aside class="notes"><p>salida recortada. Un nombre que no está en la zona da <code>NXDOMAIN</code>, también con <code>aa</code>: el servidor sabe que no existe porque la zona es suya.</p>
+</aside>
+</section>
+
+<section id="lo_que_no_es_de_la_zona" data-state="no_footer"><h3>Lo que no es de la zona</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig @192.168.50.10 debian.org
+;; flags: qr rd ra; QUERY: 1, ANSWER: 4, AUTHORITY: 0, ADDITIONAL: 1
+debian.org.		3599	IN	A	151.101.66.132
+;; Query time: 15 msec</code></pre>
+<div class="slide-copy"><p>Cinco segundos después:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ dig @192.168.50.10 debian.org
+;; flags: qr rd ra; QUERY: 1, ANSWER: 4, AUTHORITY: 0, ADDITIONAL: 1
+debian.org.		3594	IN	A	151.101.130.132
+;; Query time: 2 msec</code></pre>
+<div class="slide-copy"><ul>
+<li>No está <code>aa</code>: la respuesta no es propia, vino del reenviador.</li>
+<li>La segunda vez contesta más rápido y con menos TTL. Salió de la caché de nuestro servidor.</li>
+</ul></div>
+<aside class="notes"><p>salidas recortadas a las líneas de <code>flags</code>, una dirección y el tiempo. En la prueba el reenviador era el resolutor de la red y la validación DNSSEC estaba en <code>no</code>; con <code>auto</code> la respuesta trae además la marca <code>ad</code> y el TTL que entrega el reenviador.</p>
+</aside>
+</section>
+
+<section id="usar_el_servidor_desde_el_cliente" data-state="no_footer"><h3>Usar el servidor desde el cliente</h3>
+<div class="slide-copy"><p>En el cliente, <code>/etc/resolv.conf</code> apunta a nuestro servidor:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>search curso.internal
+nameserver 192.168.50.10</code></pre>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ getent hosts debian
+192.168.50.10   debian.curso.internal
+$ getent hosts www
+192.168.50.10   debian.curso.internal www.curso.internal
+$ getent hosts debian.org
+151.101.2.132   debian.org</code></pre>
+<div class="slide-copy"><ul>
+<li><code>nameserver</code> es a quién se le pregunta.</li>
+<li><code>search</code> es el dominio que se agrega a los nombres cortos: <code>debian</code> pasa a ser <code>debian.curso.internal</code>.</li>
+<li>Ahora todo lo que resuelve el cliente pasa por nuestro servidor, lo interno y lo de Internet.</li>
+</ul></div>
+<aside class="notes"><p>salida de <code>debian.org</code> recortada a una dirección. <code>/etc/resolv.conf</code> no se edita a mano en forma duradera: en Rocky lo escribe NetworkManager y en Debian, dhcpcd (<a href="clase17.html#/archivos_de_resolucion">clase 17</a>). En el laboratorio se configura con <code>nmcli</code>; falta probarlo. <code>host</code> y <code>getent hosts</code> usan <code>search</code>; <code>dig</code> no, salvo con <code>+search</code>. Si en <code>/etc/hosts</code> quedaron las líneas <code>debian</code> y <code>rocky</code> del laboratorio anterior, tapan al DNS.</p>
+<p>Si <code>/etc/resolv.conf</code> tiene otro <code>nameserver</code> antes que el nuestro, los nombres de <code>curso.internal</code> dan <code>NXDOMAIN</code>: el segundo servidor se consulta solo si el primero no contesta, no cuando dice que el nombre no existe (probado en contenedores). Mucha gente toma esa lista por lugares donde buscar, y es un respaldo. En Rocky, con las dos placas, NetworkManager puede dejar los dos servidores; hay que verlo al probar el laboratorio.</p>
+</aside>
+</section>
+
+<section id="a_quien_le_responde" data-state="no_footer"><h3>A quién le responde</h3>
+<div class="slide-copy"><p>Un resolutor que le contesta a cualquiera es un resolutor abierto. Sirve para atacar a otros: alguien manda consultas chicas con la dirección de la víctima como remitente, y el servidor le manda a ella respuestas grandes.</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>options {
+    directory "/var/cache/bind";
+    forwarders { 10.0.2.3; };
+
+    allow-query { 127.0.0.1; 192.168.50.0/24; };
+    allow-recursion { 127.0.0.1; 192.168.50.0/24; };
+    allow-transfer { none; };
+    listen-on { 127.0.0.1; 192.168.50.10; };
+};</code></pre>
+<div class="slide-copy"><ul>
+<li><code>allow-query</code> y <code>allow-recursion</code>: quién puede preguntar, y por quién salimos a buscar afuera.</li>
+<li><code>allow-transfer { none; }</code>: nadie puede copiarse la zona entera.</li>
+<li><code>listen-on</code>: en qué direcciones escucha, como vimos en la <a href="clase17.html#/escuchar_solo_donde_hace_falta">clase 17</a>.</li>
+</ul></div>
+<aside class="notes"><p>es la frase de seguridad del programa: un resolutor abierto es un problema para terceros, además de propio. El ataque se llama amplificación. BIND de fábrica ya limita la recursión a las redes del propio servidor y no deja transferir zonas; escribirlo deja la decisión a la vista. La prueba se hizo con una <code>acl</code> llamada <code>redcurso</code> en lugar de repetir las direcciones, y además con <code>listen-on-v6 { none; };</code>, que en las VM con IPv6 apagado no hace falta. <code>named-checkconf</code> y <code>reload</code> después del cambio.</p>
+<p>Desde un equipo fuera de la lista, el servidor contesta <code>status: REFUSED</code> con <code>EDE: 18 (Prohibited)</code>, y en el log queda <code>query (cache) 'debian.org/A/IN' denied</code> (probado en contenedores, desde otra red; en las VM no hay un tercer equipo). Después de <code>listen-on</code>, <code>sudo ss -tuln | grep ':53 '</code> ya no muestra la dirección de la placa NAT, y desde esa red la conexión da <code>connection refused</code>. Las cinco preguntas del programa, con BIND: corre como <code>bind</code>; escucha en el 53 de <code>127.0.0.1</code> y <code>192.168.50.10</code>; los archivos de <code>/etc/bind</code> son de <code>root</code>, grupo <code>bind</code>, y <code>rndc.key</code> solo lo lee <code>bind</code>; registra en el journal (<code>journalctl -u named</code>); quién llega lo deciden <code>allow-query</code>, <code>listen-on</code> y, en la clase 22, el firewall.</p>
+</aside>
+</section>
+
+
+
+<section id="que_mas_existe" data-state="no_footer"><h3>Otras cuestiones de DNS</h3>
+<div class="slide-copy"><p>Hoy solo los nombramos:</p></div>
+<div class="slide-copy"><ul>
+<li>Servidor secundario: otro servidor que copia la zona del primario, para que el nombre siga resolviendo si uno se cae. Para eso está el serial.</li>
+<li>DNSSEC: firma los registros, para que una respuesta falsa se pueda detectar.</li>
+<li>DoT y DoH: cifran la consulta entre el equipo y el resolutor. El DNS común viaja en texto plano.</li>
+<li>Listas con nombre (<code>acl</code>): se define una vez la lista de direcciones y se usa en <code>allow-query</code>, <code>allow-recursion</code> y las demás opciones.</li>
+<li>En Ubuntu, <code>/etc/resolv.conf</code> muestra <code>127.0.0.53</code>. Es systemd-resolved, un resolutor local con caché; se consulta con <code>resolvectl status</code>.</li>
+</ul></div>
+<aside class="notes"><p>cubre los «métodos de securización DNS» de la currícula, sin práctica. Candidata a salir si hay que acortar. DoT es DNS sobre TLS (puerto 853) y DoH, DNS sobre HTTPS (puerto 443). Si preguntan por Pi-hole o por bloquear publicidad: es un DNS que responde «no existe» para una lista de nombres.</p>
+</aside>
+</section>
+
+<section id="consultas_3" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Instalar BIND y dónde está la configuración</li>
+<li>Reenvío, declaración de la zona y archivo de zona</li>
+<li>Comprobar antes de recargar</li>
+<li>Probar con <code>dig @</code> y la marca <code>aa</code></li>
+<li>El cliente: <code>nameserver</code> y <code>search</code></li>
+<li>A quién le responde el servidor</li>
+</ul></div>
+</section>
+
+<section id="resumen" data-state="no_footer"><h3>Resumen</h3>
+<div class="slide-copy"><ul>
+<li>El DNS es una base de datos repartida. Un recursivo recorre el árbol por el cliente y guarda las respuestas el tiempo que dice el TTL.</li>
+<li>Los registros más comunes: <code>A</code>, <code>AAAA</code>, <code>CNAME</code>, <code>MX</code>, <code>NS</code>, <code>TXT</code> y <code>PTR</code>.</li>
+<li><a href="https://manpages.debian.org/trixie/bind9-dnsutils/dig.1.en.html" target="_blank" rel="noopener noreferrer"><code>dig</code></a> y <a href="https://manpages.debian.org/trixie/bind9-host/host.1.en.html" target="_blank" rel="noopener noreferrer"><code>host</code></a> le preguntan directo al DNS. <code>dig @servidor</code> elige a quién, y <code>status</code> dice cómo salió.</li>
+<li>BIND: opciones en <code>named.conf.options</code>, zonas en <code>named.conf.local</code>, un archivo por zona. <a href="https://manpages.debian.org/trixie/bind9-utils/named-checkconf.1.en.html" target="_blank" rel="noopener noreferrer"><code>named-checkconf</code></a> y <a href="https://manpages.debian.org/trixie/bind9-utils/named-checkzone.1.en.html" target="_blank" rel="noopener noreferrer"><code>named-checkzone</code></a> antes de recargar.</li>
+<li>Un servidor DNS responde solo a su red.</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<!-- SECCIÓN LABS/PRÁCTICA -->
+
+<section id="labs" data-state="hide_footer" data-transition="slide" data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain"><h2>Actividades prácticas y laboratorios</h2></section>
+
+<section id="labs_clase" data-state="no_footer"><h3>Actividad práctica: Laboratorio 18</h3>
+<div class="slide-copy"><ul>
+<li>Armar la red interna entre las VM con el script.</li>
+<li>Consultar nombres de Internet con <code>dig</code> y <code>host</code>.</li>
+<li>Instalar BIND en Debian y configurar el reenvío.</li>
+<li>Crear la zona <code>curso.internal</code>, comprobarla y recargar.</li>
+<li>Desde Rocky: consultar al servidor y usarlo para resolver.</li>
+<li>Encontrar un error puesto a propósito en la zona.</li>
+<li>Al final, deshacer todo.</li>
+</ul></div>
+<div class="slide-copy"><p><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab18/lab18.md" target="_blank" rel="noopener noreferrer">Laboratorio 18: Resolución de nombres y DNS</a></p></div>
+<aside class="notes"><p>el laboratorio no está escrito ni probado; los pasos son los del plan y la ruta es la prevista. Sin depender de laboratorios anteriores: solo Debian con SSH y la OVA de Rocky.</p>
+</aside>
+</section>
+
+<section id="referencias" data-state="no_footer"><h3>Referencias</h3>
+<div class="slide-copy"><ul>
+<li>Ayuda local: <a href="https://manpages.debian.org/trixie/bind9-dnsutils/dig.1.en.html" target="_blank" rel="noopener noreferrer"><code>man dig</code></a>, <a href="https://manpages.debian.org/trixie/bind9-host/host.1.en.html" target="_blank" rel="noopener noreferrer"><code>man host</code></a>, <a href="https://manpages.debian.org/trixie/bind9/named.conf.5.en.html" target="_blank" rel="noopener noreferrer"><code>man named.conf</code></a>, <a href="https://manpages.debian.org/trixie/bind9-utils/named-checkconf.1.en.html" target="_blank" rel="noopener noreferrer"><code>man named-checkconf</code></a>, <a href="https://manpages.debian.org/trixie/bind9-utils/named-checkzone.1.en.html" target="_blank" rel="noopener noreferrer"><code>man named-checkzone</code></a>, <a href="https://manpages.debian.org/trixie/bind9-utils/rndc.8.en.html" target="_blank" rel="noopener noreferrer"><code>man rndc</code></a>, <a href="https://manpages.debian.org/trixie/manpages/resolv.conf.5.es.html" target="_blank" rel="noopener noreferrer"><code>man resolv.conf</code></a>.</li>
+<li>BIND 9: <a href="https://bind9.readthedocs.io/en/stable/" target="_blank" rel="noopener noreferrer">manual de referencia del administrador</a>.</li>
+<li>Debian: <a href="https://www.debian.org/doc/manuals/debian-handbook/sect.domain-name-servers.es.html" target="_blank" rel="noopener noreferrer">servidores de nombres de dominio</a>, en el manual del administrador de Debian.</li>
+</ul></div>
+</section>
+</section>
+
+            <section id="fin" data-state="hide_footer" data-transition="slide"
+                data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain">
+                <a href="index.html"><img src="img/logos/idep_logo.png" width="40%" height="40%" alt="Volver al índice del curso"></a>
+            </section>
+
+        </div>
+    </div>
+
+    <footer>
+        <div id="logos-footer" class="footer">
+            <span class="element"><img src="img/logos/cfl_logo.png" class="foot-image" alt="CFL 410"></span>
+            <span class="element"><img src="img/logos/IDEPInformaticaLogo.png" class="foot-image-idep-info" alt="IDEP Informática"></span>
+            <span class="element"><img src="img/logos/ate_logo.svg" class="foot-image" alt="ATE"></span>
+        </div>
+
+        <script>
+            window.addEventListener("load", function () {
+                var revealDiv = document.querySelector("body div.reveal");
+                var footer = document.getElementById("logos-footer");
+                revealDiv.appendChild(footer);
+            });
+        </script>
+    </footer>
+
+    <script src="dist/reveal.js"></script>
+    <script src="dist/plugin/notes.js"></script>
+    <script src="dist/plugin/markdown.js"></script>
+    <script src="dist/plugin/highlight.js"></script>
+    <script src="dist/plugin/zoom.js"></script>
+    <script src="dist/plugin/search.js"></script>
+    <script src="plugin/copycode/copycode.js"></script>
+    <script src="js/clipboard.js"></script>
+
+    <script src="https://multiplex.up.railway.app/socket.io/socket.io.js"></script>
+
+    <script>
+        Reveal.on('customevent', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.display = "table";
+            element.style.opacity = "40%";
+        });
+
+        Reveal.on('hide_footer', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.display = "table";
+            element.style.opacity = "0%";
+        });
+
+        Reveal.on('no_footer', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.opacity = "15%";
+        });
+
+        Reveal.initialize({
+            hash: true,
+
+            copycode: {
+                button: "hover",
+                display: "icons",
+                text: {
+                    copy: "Copiar",
+                    copied: "¡Copiado!"
+                },
+                plaintextonly: true,
+                timeout: 1000,
+                style: {
+                    copybg: "gray",
+                    copiedbg: "green",
+                    copycolor: "black",
+                    copiedcolor: "white",
+                    copyborder: "",
+                    copiedborder: "",
+                    scale: 1,
+                    offset: 0,
+                    radius: 0.2
+                },
+                tooltip: true,
+                iconsvg: {
+                    copy: '',
+                    copied: ''
+                },
+                cssautoload: true,
+                csspath: "",
+                clipboardjspath: ""
+            },
+
+            multiplex: {
+                 secret: null,
+                 id: '8b1d92493d0c9afc5781252bb1e76a52d4f4145c49dbfd1ac71243f50b311a6e',
+                 url: 'https://multiplex.up.railway.app'
+            },
+
+            plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealZoom, RevealSearch, CopyCode]
+        });
+
+        (function () {
+            const toggle = document.getElementById('themeToggle');
+            const iconSun = document.getElementById('iconSun');
+            const iconMoon = document.getElementById('iconMoon');
+            const html = document.documentElement;
+            const lightGradient = 'radial-gradient(#ffffff, #dcffdc)';
+            const darkGradient = 'radial-gradient(#1a1a2e, #16213e)';
+
+            function setTheme(isDark) {
+                if (isDark) {
+                    html.classList.add('dark-theme');
+                    iconSun.classList.remove('visible');
+                    iconSun.classList.add('hidden');
+                    iconMoon.classList.remove('hidden');
+                    iconMoon.classList.add('visible');
+                } else {
+                    html.classList.remove('dark-theme');
+                    iconSun.classList.remove('hidden');
+                    iconSun.classList.add('visible');
+                    iconMoon.classList.remove('visible');
+                    iconMoon.classList.add('hidden');
+                }
+
+                document.querySelectorAll('.reveal .slides section[data-background-gradient]').forEach(function (section) {
+                    section.setAttribute('data-background-gradient', isDark ? darkGradient : lightGradient);
+                });
+
+                if (typeof Reveal !== 'undefined' && typeof Reveal.sync === 'function' && typeof Reveal.isReady === 'function' && Reveal.isReady()) {
+                    Reveal.sync();
+                }
+
+                localStorage.setItem('reveal-theme', isDark ? 'dark' : 'light');
+            }
+
+            var saved = localStorage.getItem('reveal-theme');
+            if (saved === 'dark') {
+                setTheme(true);
+            }
+
+            toggle.addEventListener('click', function () {
+                var isDark = !html.classList.contains('dark-theme');
+                setTheme(isDark);
+            });
+        })();
+    </script>
+
+    <script src="https://multiplex.up.railway.app/client.js"></script>
+</body>
+
+</html>
