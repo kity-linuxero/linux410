@@ -1,0 +1,32 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 470' width='900' height='470' font-family='Segoe UI, Helvetica, Arial, sans-serif'>
+<title>Capas de una imagen y capa escribible de cada contenedor</title>
+<defs><marker id='f' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#adb5bd'/></marker><marker id='o' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#ff922b'/></marker><marker id='g' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='16' markerHeight='16' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#69db7c'/></marker></defs>
+<rect x='1' y='1' width='898' height='468' rx='18' fill='#1e2133' stroke='#3b3f58' stroke-width='2'/>
+<text x='240' y='34' text-anchor='middle' font-size='18' font-weight='700' fill='#e9ecef'>Contenedor web1</text>
+<rect x='60' y='46' width='360' height='62' rx='10' fill='#1f5a2e' stroke='#69db7c' stroke-width='2'/>
+<text x='240' y='72' text-anchor='middle' font-size='17' font-weight='700' fill='#e9ecef'>Capa escribible</text>
+<text x='240' y='94' text-anchor='middle' font-size='15' fill='#e9ecef'>se borra con el contenedor</text>
+<line x1='240' y1='110' x2='240' y2='146' stroke='#adb5bd' stroke-width='2.5' marker-end='url(#f)'/>
+<text x='660' y='34' text-anchor='middle' font-size='18' font-weight='700' fill='#e9ecef'>Contenedor web2</text>
+<rect x='480' y='46' width='360' height='62' rx='10' fill='#1f5a2e' stroke='#69db7c' stroke-width='2'/>
+<text x='660' y='72' text-anchor='middle' font-size='17' font-weight='700' fill='#e9ecef'>Capa escribible</text>
+<text x='660' y='94' text-anchor='middle' font-size='15' fill='#e9ecef'>se borra con el contenedor</text>
+<line x1='660' y1='110' x2='660' y2='146' stroke='#adb5bd' stroke-width='2.5' marker-end='url(#f)'/>
+<text x='450' y='134' text-anchor='middle' font-size='16' fill='#adb5bd'>las dos usan la misma imagen</text>
+<rect x='30' y='150' width='840' height='260' rx='14' fill='#262a40' stroke='#9aa1ab' stroke-width='2'/>
+<rect x='48' y='169' width='20' height='15' rx='3' fill='#adb5bd'/><path d='M52,169 V165 a6,6 0 0 1 12,0 V169' fill='none' stroke='#adb5bd' stroke-width='3'/>
+<text x='80' y='180' text-anchor='start' font-size='18' font-weight='700' fill='#e9ecef'>Imagen httpd:2.4: capas de solo lectura</text>
+<rect x='48' y='196' width='804' height='44' rx='10' fill='#33374d' stroke='#9aa1ab' stroke-width='2'/>
+<text x='66' y='224' text-anchor='start' font-size='17' fill='#e9ecef'>Script de arranque (httpd-foreground)</text>
+<text x='834' y='224' text-anchor='end' font-size='16' fill='#adb5bd'>20,5 kB</text>
+<rect x='48' y='246' width='804' height='44' rx='10' fill='#6b3a12' stroke='#ff922b' stroke-width='2'/>
+<text x='66' y='274' text-anchor='start' font-size='17' fill='#e9ecef'>Apache 2.4.71, compilado</text>
+<text x='834' y='274' text-anchor='end' font-size='16' fill='#adb5bd'>35,1 MB</text>
+<rect x='48' y='296' width='804' height='44' rx='10' fill='#5c4a12' stroke='#fcc419' stroke-width='2'/>
+<text x='66' y='324' text-anchor='start' font-size='17' fill='#e9ecef'>Bibliotecas y certificados que usa Apache</text>
+<text x='834' y='324' text-anchor='end' font-size='16' fill='#adb5bd'>7 MB</text>
+<rect x='48' y='346' width='804' height='44' rx='10' fill='#1c4a75' stroke='#74c0fc' stroke-width='2'/>
+<text x='66' y='374' text-anchor='start' font-size='17' fill='#e9ecef'>Debian trixie-slim</text>
+<text x='834' y='374' text-anchor='end' font-size='16' fill='#adb5bd'>87,7 MB</text>
+<text x='450' y='448' text-anchor='middle' font-size='17' font-weight='700' fill='#e9ecef'>Al borrar web1, solo se va su capa escribible. La imagen y web2 siguen igual.</text>
+</svg>

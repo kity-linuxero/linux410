@@ -1,0 +1,38 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 400' width='900' height='400' font-family='Segoe UI, Helvetica, Arial, sans-serif'>
+<title>Ciclo de vida de un contenedor</title>
+<defs><marker id='f' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#adb5bd'/></marker><marker id='o' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#ff922b'/></marker><marker id='g' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='16' markerHeight='16' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#69db7c'/></marker></defs>
+<rect x='1' y='1' width='898' height='398' rx='18' fill='#1e2133' stroke='#3b3f58' stroke-width='2'/>
+<rect x='20' y='150' width='150' height='130' rx='14' fill='#1c4a75' stroke='#74c0fc' stroke-width='3'/>
+<text x='95' y='186' text-anchor='middle' font-size='22' font-weight='700' fill='#e9ecef'>Imagen</text>
+<text x='95' y='220' text-anchor='middle' font-size='16' fill='#e9ecef'>plantilla de</text>
+<text x='95' y='242' text-anchor='middle' font-size='16' fill='#e9ecef'>solo lectura</text>
+<rect x='256' y='150' width='150' height='130' rx='14' fill='#1f5a2e' stroke='#69db7c' stroke-width='3'/>
+<text x='331' y='186' text-anchor='middle' font-size='22' font-weight='700' fill='#e9ecef'>Corriendo</text>
+<text x='331' y='220' text-anchor='middle' font-size='16' fill='#e9ecef'>el programa</text>
+<text x='331' y='242' text-anchor='middle' font-size='16' fill='#e9ecef'>se está ejecutando</text>
+<rect x='492' y='150' width='150' height='130' rx='14' fill='#5c4a12' stroke='#fcc419' stroke-width='3'/>
+<text x='567' y='186' text-anchor='middle' font-size='22' font-weight='700' fill='#e9ecef'>Detenido</text>
+<text x='567' y='220' text-anchor='middle' font-size='16' fill='#e9ecef'>existe, con</text>
+<text x='567' y='242' text-anchor='middle' font-size='16' fill='#e9ecef'>su capa escribible</text>
+<rect x='728' y='150' width='150' height='130' rx='14' fill='#33374d' stroke='#9aa1ab' stroke-width='3'/>
+<text x='803' y='186' text-anchor='middle' font-size='22' font-weight='700' fill='#e9ecef'>Borrado</text>
+<text x='803' y='220' text-anchor='middle' font-size='16' fill='#e9ecef'>ya no existe</text>
+<text x='803' y='242' text-anchor='middle' font-size='16' fill='#e9ecef'>el contenedor</text>
+<line x1='174' y1='205' x2='252' y2='205' stroke='#adb5bd' stroke-width='3' marker-end='url(#f)'/>
+<text x='213' y='177' text-anchor='middle' font-size='15' font-weight='700' font-family='DejaVu Sans Mono, Consolas, monospace' fill='#e9ecef'>docker</text>
+<text x='213' y='195' text-anchor='middle' font-size='15' font-weight='700' font-family='DejaVu Sans Mono, Consolas, monospace' fill='#e9ecef'>run</text>
+<line x1='410' y1='205' x2='488' y2='205' stroke='#adb5bd' stroke-width='3' marker-end='url(#f)'/>
+<text x='449' y='177' text-anchor='middle' font-size='15' font-weight='700' font-family='DejaVu Sans Mono, Consolas, monospace' fill='#e9ecef'>docker</text>
+<text x='449' y='195' text-anchor='middle' font-size='15' font-weight='700' font-family='DejaVu Sans Mono, Consolas, monospace' fill='#e9ecef'>stop</text>
+<line x1='646' y1='205' x2='724' y2='205' stroke='#adb5bd' stroke-width='3' marker-end='url(#f)'/>
+<text x='685' y='177' text-anchor='middle' font-size='15' font-weight='700' font-family='DejaVu Sans Mono, Consolas, monospace' fill='#e9ecef'>docker</text>
+<text x='685' y='195' text-anchor='middle' font-size='15' font-weight='700' font-family='DejaVu Sans Mono, Consolas, monospace' fill='#e9ecef'>rm</text>
+<line x1='488' y1='252' x2='410' y2='252' stroke='#adb5bd' stroke-width='3' marker-end='url(#f)'/>
+<text x='449' y='274' text-anchor='middle' font-size='15' font-weight='700' font-family='DejaVu Sans Mono, Consolas, monospace' fill='#e9ecef'>docker</text>
+<text x='449' y='292' text-anchor='middle' font-size='15' font-weight='700' font-family='DejaVu Sans Mono, Consolas, monospace' fill='#e9ecef'>start</text>
+<path d='M331,146 C331,86 567,86 567,146' fill='none' stroke='#ff922b' stroke-width='3' stroke-dasharray='7 5' marker-end='url(#o)'/>
+<text x='449' y='52' text-anchor='middle' font-size='17' font-weight='700' fill='#ff922b'>el programa termina</text>
+<text x='449' y='74' text-anchor='middle' font-size='16' fill='#adb5bd'>(como hello-world)</text>
+<rect x='20' y='330' width='858' height='52' rx='12' fill='#1f5a2e' stroke='#69db7c' stroke-width='2'/>
+<text x='449' y='363' text-anchor='middle' font-size='18' font-weight='700' fill='#e9ecef'>Al borrar el contenedor, la imagen queda: sirve para crear otro.</text>
+</svg>

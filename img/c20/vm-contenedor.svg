@@ -1,0 +1,55 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 420' width='900' height='420' font-family='Segoe UI, Helvetica, Arial, sans-serif'>
+<title>Una máquina virtual y un contenedor</title>
+<defs><marker id='f' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#495057'/></marker><marker id='o' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#e8590c'/></marker><marker id='g' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='16' markerHeight='16' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#2f9e44'/></marker></defs>
+<rect x='1' y='1' width='898' height='418' rx='18' fill='#ffffff' stroke='#dee2e6' stroke-width='2'/>
+<rect x='16' y='16' width='420' height='388' rx='14' fill='#f8f9fa' stroke='#868e96' stroke-width='2'/>
+<text x='226' y='46' text-anchor='middle' font-size='20' font-weight='700' fill='#1e1e1e'>Máquinas virtuales</text>
+<text x='226' y='70' text-anchor='middle' font-size='16' fill='#495057'>cada una trae su propio kernel</text>
+<rect x='464' y='16' width='420' height='388' rx='14' fill='#f8f9fa' stroke='#868e96' stroke-width='2'/>
+<text x='674' y='46' text-anchor='middle' font-size='20' font-weight='700' fill='#1e1e1e'>Contenedores</text>
+<text x='674' y='70' text-anchor='middle' font-size='16' fill='#495057'>comparten el kernel del anfitrión</text>
+<rect x='30' y='84' width='190' height='156' rx='10' fill='#ffffff' stroke='#868e96' stroke-width='2'/>
+<text x='125' y='106' text-anchor='middle' font-size='16' font-weight='700' fill='#1e1e1e'>VM 1</text>
+<rect x='42' y='116' width='166' height='34' rx='10' fill='#b2f2bb' stroke='#2f9e44' stroke-width='2'/>
+<text x='125' y='139' text-anchor='middle' font-size='16' fill='#1e1e1e'>Aplicación</text>
+<rect x='42' y='156' width='166' height='34' rx='10' fill='#fff3bf' stroke='#f08c00' stroke-width='2'/>
+<text x='125' y='179' text-anchor='middle' font-size='16' fill='#1e1e1e'>Bibliotecas</text>
+<rect x='42' y='196' width='166' height='34' rx='10' fill='#ffc9c9' stroke='#e03131' stroke-width='2'/>
+<text x='125' y='219' text-anchor='middle' font-size='16' font-weight='700' fill='#1e1e1e'>Kernel propio</text>
+<rect x='232' y='84' width='190' height='156' rx='10' fill='#ffffff' stroke='#868e96' stroke-width='2'/>
+<text x='327' y='106' text-anchor='middle' font-size='16' font-weight='700' fill='#1e1e1e'>VM 2</text>
+<rect x='244' y='116' width='166' height='34' rx='10' fill='#b2f2bb' stroke='#2f9e44' stroke-width='2'/>
+<text x='327' y='139' text-anchor='middle' font-size='16' fill='#1e1e1e'>Aplicación</text>
+<rect x='244' y='156' width='166' height='34' rx='10' fill='#fff3bf' stroke='#f08c00' stroke-width='2'/>
+<text x='327' y='179' text-anchor='middle' font-size='16' fill='#1e1e1e'>Bibliotecas</text>
+<rect x='244' y='196' width='166' height='34' rx='10' fill='#ffc9c9' stroke='#e03131' stroke-width='2'/>
+<text x='327' y='219' text-anchor='middle' font-size='16' font-weight='700' fill='#1e1e1e'>Kernel propio</text>
+<rect x='30' y='250' width='392' height='40' rx='10' fill='#ffd8a8' stroke='#e8590c' stroke-width='2'/>
+<text x='226' y='276' text-anchor='middle' font-size='17' font-weight='700' fill='#1e1e1e'>Hipervisor (VirtualBox)</text>
+<rect x='30' y='298' width='392' height='40' rx='10' fill='#a5d8ff' stroke='#1971c2' stroke-width='2'/>
+<text x='226' y='324' text-anchor='middle' font-size='17' font-weight='700' fill='#1e1e1e'>Sistema anfitrión</text>
+<rect x='30' y='346' width='392' height='40' rx='10' fill='#e9ecef' stroke='#868e96' stroke-width='2'/>
+<text x='226' y='372' text-anchor='middle' font-size='17' font-weight='700' fill='#1e1e1e'>Hardware</text>
+<rect x='478' y='84' width='190' height='156' rx='10' fill='#ffffff' stroke='#868e96' stroke-width='2'/>
+<text x='573' y='106' text-anchor='middle' font-size='16' font-weight='700' fill='#1e1e1e'>Contenedor 1</text>
+<rect x='490' y='116' width='166' height='34' rx='10' fill='#b2f2bb' stroke='#2f9e44' stroke-width='2'/>
+<text x='573' y='139' text-anchor='middle' font-size='16' fill='#1e1e1e'>Aplicación</text>
+<rect x='490' y='156' width='166' height='34' rx='10' fill='#fff3bf' stroke='#f08c00' stroke-width='2'/>
+<text x='573' y='179' text-anchor='middle' font-size='16' fill='#1e1e1e'>Bibliotecas</text>
+<rect x='490' y='196' width='166' height='34' rx='10' fill='#ffffff' stroke='#868e96' stroke-width='2' stroke-dasharray='6 5'/>
+<text x='573' y='219' text-anchor='middle' font-size='15' fill='#495057'>sin kernel propio</text>
+<rect x='680' y='84' width='190' height='156' rx='10' fill='#ffffff' stroke='#868e96' stroke-width='2'/>
+<text x='775' y='106' text-anchor='middle' font-size='16' font-weight='700' fill='#1e1e1e'>Contenedor 2</text>
+<rect x='692' y='116' width='166' height='34' rx='10' fill='#b2f2bb' stroke='#2f9e44' stroke-width='2'/>
+<text x='775' y='139' text-anchor='middle' font-size='16' fill='#1e1e1e'>Aplicación</text>
+<rect x='692' y='156' width='166' height='34' rx='10' fill='#fff3bf' stroke='#f08c00' stroke-width='2'/>
+<text x='775' y='179' text-anchor='middle' font-size='16' fill='#1e1e1e'>Bibliotecas</text>
+<rect x='692' y='196' width='166' height='34' rx='10' fill='#ffffff' stroke='#868e96' stroke-width='2' stroke-dasharray='6 5'/>
+<text x='775' y='219' text-anchor='middle' font-size='15' fill='#495057'>sin kernel propio</text>
+<rect x='478' y='250' width='392' height='40' rx='10' fill='#ffd8a8' stroke='#e8590c' stroke-width='2'/>
+<text x='674' y='276' text-anchor='middle' font-size='17' font-weight='700' fill='#1e1e1e'>Motor (Docker o Podman)</text>
+<rect x='478' y='298' width='392' height='40' rx='10' fill='#ffc9c9' stroke='#e03131' stroke-width='3'/>
+<text x='674' y='324' text-anchor='middle' font-size='17' font-weight='700' fill='#1e1e1e'>Anfitrión con kernel Linux</text>
+<rect x='478' y='346' width='392' height='40' rx='10' fill='#e9ecef' stroke='#868e96' stroke-width='2'/>
+<text x='674' y='372' text-anchor='middle' font-size='17' font-weight='700' fill='#1e1e1e'>Hardware</text>
+</svg>

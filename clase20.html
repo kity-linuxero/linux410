@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Administración de servidores GNU/Linux - CFL 410 - Clase 20</title>
+    <link rel="icon" type="image/x-icon" href="/img/logos/tux.svg">
+
+    <link rel="stylesheet" href="dist/reset.css">
+    <link rel="stylesheet" href="dist/reveal.css">
+    <link rel="stylesheet" href="dist/theme/white.css">
+    <link rel="stylesheet" href="dist/plugin/highlight/monokai.css">
+    <link rel="stylesheet" href="css/egg.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+        .theme-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            background: rgba(128, 128, 128, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(128, 128, 128, 0.3);
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .theme-toggle .icon {
+            width: 22px;
+            height: 22px;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+        }
+
+        .theme-toggle .icon-sun {
+            color: #f59e0b;
+        }
+
+        .theme-toggle .icon-moon {
+            color: #6366f1;
+        }
+
+        .theme-toggle .icon.hidden {
+            transform: rotate(90deg) scale(0);
+            opacity: 0;
+            position: absolute;
+        }
+
+        .theme-toggle .icon.visible {
+            transform: rotate(0deg) scale(1);
+            opacity: 1;
+        }
+
+        .reveal .compact-table {
+            width: 92%;
+            font-size: 70%;
+        }
+
+        .reveal .very-compact-table {
+            width: 94%;
+            font-size: 62%;
+        }
+
+        .reveal .two-columns {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .reveal .two-columns > * {
+            flex: 1;
+        }
+
+        .reveal .meme-image {
+            max-height: 47vh;
+            width: auto;
+            border-radius: 0.35rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reveal .meme-answer {
+            margin: 0.22rem 0;
+            font-size: 58%;
+            line-height: 1.15;
+        }
+
+        .reveal .terminal-screenshot {
+            max-height: 57vh;
+            width: auto;
+            border-radius: 0.35rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reveal .shortcut-screenshot {
+            width: 96%;
+            height: auto;
+            margin: 1rem auto;
+            border-radius: 0.25rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .reveal .screenshot-column {
+            max-width: 52%;
+        }
+
+        html.print-pdf .theme-toggle,
+        html.reveal-print .theme-toggle {
+            display: none !important;
+        }
+
+        @media print {
+            .theme-toggle {
+                display: none !important;
+            }
+        }
+
+        html.dark-theme {
+            --r-background-color: #1a1a2e !important;
+            --r-main-color: #e0e0e0 !important;
+            --r-heading-color: #f0f0f0 !important;
+            --r-link-color: #64b5f6 !important;
+            --r-link-color-dark: #42a5f5 !important;
+            --r-link-color-hover: #90caf9 !important;
+            --r-selection-background-color: #64b5f6 !important;
+            --r-selection-color: #1a1a2e !important;
+        }
+
+        html.dark-theme .reveal-viewport {
+            background: #1a1a2e !important;
+            background-color: #1a1a2e !important;
+        }
+
+        html.dark-theme .reveal {
+            color: #e0e0e0 !important;
+        }
+
+        html.dark-theme .reveal h1,
+        html.dark-theme .reveal h2,
+        html.dark-theme .reveal h3,
+        html.dark-theme .reveal h4,
+        html.dark-theme .reveal h5,
+        html.dark-theme .reveal h6 {
+            color: #f0f0f0 !important;
+        }
+
+        html.dark-theme .reveal a {
+            color: #64b5f6 !important;
+        }
+
+        html.dark-theme .reveal a:hover {
+            color: #90caf9 !important;
+        }
+
+        html.dark-theme .reveal .slides section[data-background-gradient] {
+            color: #f0f0f0 !important;
+        }
+
+        html.dark-theme .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        html.dark-theme .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .reveal .slide-copy { font-size: 60%; line-height: 1.3; }
+        .reveal .slide-copy p { margin: 0.6em 0; }
+        .reveal .slide-copy blockquote { width: 92%; }
+        .reveal .slide-copy ul, .reveal .slide-copy ol { margin-bottom: 0.4em; }
+        .reveal .slide-copy code { white-space: nowrap; }
+        .reveal .account-table th, .reveal .account-table td { padding: 0.22em 0.45em; }
+
+        /* Clase 12: tablas y bloques de código (base de la clase 11). */
+        .reveal .compact-table { width: 94%; font-size: 60%; line-height: 1.18; margin: 0.3em auto; }
+        .reveal .compact-table th, .reveal .compact-table td { padding: 0.18em 0.4em; }
+        .reveal .compact-table code { white-space: nowrap; }
+        /* El botón de copiar se ubica en la esquina de .codeblock: el contenedor
+           tiene que medir lo mismo que el bloque para que el botón quede adentro. */
+        .reveal pre { width: 92%; font-size: 50%; margin: 0.4em auto; }
+        .reveal pre code { max-height: none; }
+        .reveal .codeblock { width: 92%; margin: 0.4em auto; }
+        .reveal .codeblock > pre { width: 100%; margin: 0; }
+        .reveal .codeblock > button { transform: scale(0.75); transform-origin: top right; }
+        .reveal .salida-nota { font-size: 80%; opacity: 0.7; margin: 0.1em 0 !important; }
+        .reveal .slide-copy ul ul { margin-top: 0.1em; }
+        #labs_clase h3 { font-size: 1.05em; }
+        /* Margen para que el botón de copiar no tape el final de las líneas. */
+        .reveal .codeblock > pre > code { padding-right: 2.6em; }
+        /* Salidas con líneas largas: letra más chica. */
+        #enlace_simbolico pre { font-size: 45%; }
+        /* Portada: repartir el título en dos líneas parejas. */
+        #inicio h4 { text-wrap: balance; }
+        #discos_fisicos .compact-table td:first-child { white-space: nowrap; }
+        #inicio h4 { text-wrap: balance; }
+        #labs_clase h3 { font-size: 1.05em; }
+
+/* Logo IDEP de la última diapositiva: es negro, se invierte en modo oscuro. */
+html.dark-theme #fin img { filter: invert(1); }
+        /* Clase 20: las salidas largas pasan a la línea siguiente en vez de mostrar barra. */
+        .reveal pre code.text { white-space: pre-wrap; }
+        /* Diagramas SVG con versión clara y oscura (como en las clases 13, 18 y 19). */
+        .reveal img.diagrama { display: block; margin: 0.3em auto; max-height: 52vh; width: auto; max-width: 96%; }
+        .reveal img.diagrama.tema-oscuro { display: none; }
+        html.dark-theme .reveal img.diagrama.tema-claro { display: none; }
+        html.dark-theme .reveal img.diagrama.tema-oscuro { display: block; }
+        /* Cita destacada de la diapositiva «Contenedor». */
+        .reveal blockquote.cita { width: 80%; margin: 0.8em auto; padding: 0.5em 1em; font-size: 70%; font-style: italic; border-left: 0.2em solid #42affa; background: rgba(66, 175, 250, 0.1); box-shadow: none; }
+        /* ¿Querés saber más de Docker?: recuadro simpático. */
+        .reveal .humor { width: 88%; margin: 0.4em auto 0.8em; padding: 0.3em 1em; border: 3px dashed #f59e0b; border-radius: 0.6em; background: rgba(245, 158, 11, 0.12); transform: rotate(-0.8deg); }
+        html.dark-theme .reveal .humor { border-color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+    </style>
+</head>
+
+<body>
+    <button class="theme-toggle" id="themeToggle" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+        <svg class="icon icon-sun visible" id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="icon icon-moon hidden" id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+    </button>
+
+    <div class="reveal">
+        <div class="slides">
+
+
+<section>
+<section id="inicio" data-state="customevent" data-transition="slide" data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain"><h3>Administración de servidores GNU/Linux</h3><h4>Clase 20: Contenedores con Docker y Podman</h4><small><p>Módulo 2: Administración de Servidores</p></small></section>
+
+<section id="index" data-state="no_footer"><h3>Temas de la clase 20</h3>
+<div class="slide-copy"><ul>
+<li><a href="#/que_es_un_contenedor">Qué es un contenedor</a></li>
+<li><a href="#/la_familia_de_contenedores">La familia de contenedores</a></li>
+<li><a href="#/imagenes_y_contenedores">Imágenes y contenedores</a></li>
+<li><a href="#/docker">Docker</a></li>
+<li><a href="#/podman">Podman</a></li>
+<li><a href="#/seguridad">Seguridad</a></li>
+<li><a href="#/labs">Actividades prácticas y laboratorios</a></li>
+</ul><p><a href="?print-pdf">Exportar a PDF</a></p></div>
+</section>
+
+<section id="objetivos_de_la_clase" data-state="no_footer"><h3>Objetivos de la clase</h3>
+<div class="slide-copy"><p>Al finalizar vas a poder:</p></div>
+<div class="slide-copy"><ul>
+<li>Explicar qué es un contenedor y en qué se diferencia de una máquina virtual.</li>
+<li>Ubicar a LXC, Docker, Podman y los CT de Proxmox.</li>
+<li>Levantar un servicio en un contenedor con Docker o con Podman y publicarlo en un puerto.</li>
+<li>Saber dónde quedan sus datos y sus logs.</li>
+<li>Reconocer los riesgos básicos de usar contenedores.</li>
+</ul></div>
+</section>
+
+<section id="lo_que_ya_vimos" data-state="no_footer"><h3>Lo que ya vimos</h3>
+<div class="slide-copy"><ul>
+<li><a href="https://linux.idepba.com.ar/clase1.html#/alpine_distro" target="_blank" rel="noopener noreferrer">Clase 1</a>: Alpine, la distribución chica que usan muchas imágenes.</li>
+<li><a href="https://linux.idepba.com.ar/clase2.html#/tipos_hipervisor" target="_blank" rel="noopener noreferrer">Clase 2</a>: los hipervisores, y ejemplos como Proxmox y KVM.</li>
+<li><a href="https://linux.idepba.com.ar/clase11.html#/firmas_por_que_confiamos" target="_blank" rel="noopener noreferrer">Clase 11</a>: por qué confiamos en un repositorio. Con las imágenes de contenedores pasa lo mismo.</li>
+<li><a href="https://linux.idepba.com.ar/clase17.html#/nombres_de_las_interfaces" target="_blank" rel="noopener noreferrer">Clase 17</a>: los nombres de interfaz como <code>eth0</code>, y los <a href="https://linux.idepba.com.ar/clase17.html#/puertos" target="_blank" rel="noopener noreferrer">puertos</a>.</li>
+</ul></div>
+<aside class="notes"><p>hoy no hay red interna: cada laboratorio usa una sola VM. Lo de la clase 11 se retoma en «Imágenes de confianza y actualización». En la clase 14 vimos <a href="https://linux.idepba.com.ar/clase14.html#/por_programa_y_por_texto" target="_blank" rel="noopener noreferrer"><code>journalctl</code> por programa</a>; en Docker los logs van por otro camino (<code>docker logs</code>, que se nombra en «Un servicio en una línea»).</p>
+</aside>
+</section>
+</section>
+
+<section>
+<section id="que_es_un_contenedor" data-state="customevent"><h2>Qué es un contenedor</h2>
+
+</section>
+
+<section id="contenedor" data-state="no_footer"><h3>«Contenedor»</h3>
+<div class="slide-copy"><p>Un programa necesita más que su código: bibliotecas, versiones, archivos de configuración. Si la máquina de producción tiene otras versiones, el programa falla.</p></div>
+<div class="slide-copy"><p>Un contenedor empaqueta el programa con todo lo que necesita y lo ejecuta aislado del resto.</p></div>
+<div class="slide-copy"><ul>
+<li>El mismo contenedor corre igual en la notebook, en el servidor de pruebas y en producción.</li>
+<li>Dos programas que piden versiones distintas de la misma biblioteca conviven sin pisarse.</li>
+</ul></div>
+<blockquote class="cita">Resuelve o intenta resolver el inconveniente de «En mi máquina funciona».</blockquote>
+<aside class="notes"><p>quien administra servidores lo vive cuando la actualización de un paquete rompe otra aplicación del mismo equipo. La comparación con un departamento queda para la diapositiva siguiente.</p>
+</aside>
+</section>
+
+<section id="una_vm_y_un_contenedor" data-state="no_footer"><h3>Una VM y un contenedor</h3>
+<img src="img/c20/vm-contenedor.svg" alt="Dos pilas de capas lado a lado. A la izquierda, máquinas virtuales: hardware, sistema anfitrión, hipervisor VirtualBox y dos VM, cada una con aplicación, bibliotecas y su kernel propio. A la derecha, contenedores: hardware, anfitrión con kernel Linux, motor Docker o Podman y dos contenedores, cada uno con aplicación y bibliotecas y sin kernel propio" class="diagrama tema-claro"><img src="img/c20/vm-contenedor-oscuro.svg" alt="Dos pilas de capas lado a lado. A la izquierda, máquinas virtuales: hardware, sistema anfitrión, hipervisor VirtualBox y dos VM, cada una con aplicación, bibliotecas y su kernel propio. A la derecha, contenedores: hardware, anfitrión con kernel Linux, motor Docker o Podman y dos contenedores, cada uno con aplicación y bibliotecas y sin kernel propio" class="diagrama tema-oscuro">
+<div class="slide-copy"><p>La VM repite el kernel en cada máquina. El contenedor usa el del anfitrión.</p></div>
+<aside class="notes"><p>el dibujo reemplaza a la tabla comparativa, que no entra junto con el diagrama en una diapositiva. Si se quiere decir de palabra: la VM lleva un sistema completo con su kernel y la administra el <a href="https://linux.idepba.com.ar/clase2.html#/tipos_hipervisor" target="_blank" rel="noopener noreferrer">hipervisor</a>; el contenedor lleva el programa y sus archivos, lo administra el motor de contenedores y el aislamiento es de procesos dentro del mismo kernel, mientras que el de la VM es de hardware virtual. La imagen de «departamento completo contra habitación con llave» también sirve. Con un anfitrión Windows o Mac, Docker Desktop corre una VM Linux por debajo: el kernel compartido es el de esa VM. Un contenedor Linux necesita kernel Linux. En el dibujo, el hipervisor es VirtualBox, como en el curso; el motor es Docker o Podman. El diagrama se muestra con dos VM y dos contenedores por claridad.</p>
+</aside>
+</section>
+
+<section id="que_se_gana_y_que_se_pierde" data-state="no_footer"><h3>Qué se gana y qué se pierde</h3>
+<div class="slide-copy"><p>Se gana:</p></div>
+<div class="slide-copy"><ul>
+<li>Arranca en segundos: no hay que iniciar un sistema operativo.</li>
+<li>Ocupa poco: no trae kernel ni sistema completo.</li>
+<li>Se borra y se vuelve a crear idéntico.</li>
+</ul></div>
+<div class="slide-copy"><p>Se pierde:</p></div>
+<div class="slide-copy"><ul>
+<li>Aislamiento: como el kernel es uno, una falla del kernel afecta a todos.</li>
+<li>Sistemas distintos: sin Windows en un anfitrión Linux, ni otro kernel.</li>
+<li>Comodidad: el contenedor se piensa descartable. Lo que importa se guarda afuera.</li>
+</ul></div>
+<aside class="notes"><p>no se midieron tiempos de arranque ni tamaños comparados, así que no van cifras. Si preguntan por seguridad: se retoma en la sección Seguridad.</p>
+</aside>
+</section>
+
+<section id="un_contenedor_es_un_proceso" data-state="no_footer"><h3>Un contenedor es un proceso</h3>
+<div class="slide-copy"><p>Un contenedor es un proceso común del anfitrión (o un grupo de procesos), al que el kernel le recorta lo que puede ver y lo que puede usar.</p></div>
+<div class="slide-copy"><ul>
+<li>Lo que puede ver: lo decide un mecanismo del kernel, los namespaces. Para el contenedor es como tener un equipo aparte.</li>
+<li>Lo que puede usar: con otro mecanismo, los cgroups, se le puede limitar la CPU y la memoria.</li>
+</ul></div>
+<div class="slide-copy"><p>El proceso tiene un nombre en la lista de procesos del anfitrión, como cualquier otro. Cuando ese proceso termina, el contenedor se detiene.</p></div>
+<aside class="notes"><p>esta diapositiva es el centro de la primera parte. Los dos mecanismos son del kernel de Linux y existen desde hace años; Docker y Podman los usan, no los inventaron. Namespaces y cgroups solo se nombran, sin detalle y sin demostración, como se acordó. Si preguntan por los cgroups: son la línea <code>CGroup</code> de <a href="https://linux.idepba.com.ar/clase10.html#/leer_systemctl_status" target="_blank" rel="noopener noreferrer"><code>systemctl status</code></a> de la clase 10, y con <code>sudo docker run --memory 64m --cpus 0.5 ...</code> se limita un contenedor; probado, en el registro de datos y cgroups. La prueba de que es un proceso más del anfitrión está en la diapositiva «El contenedor visto desde el anfitrión».</p>
+</aside>
+</section>
+
+<section id="consultas" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Qué problema resuelve un contenedor</li>
+<li>Diferencias con una máquina virtual</li>
+<li>Un contenedor es un proceso del anfitrión</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="la_familia_de_contenedores" data-state="customevent"><h2>La familia de contenedores</h2>
+
+</section>
+
+<section id="lxc_e_incus" data-state="no_footer"><h3>LXC e Incus</h3>
+<div class="slide-copy"><p>LXC (<em>Linux Containers</em>) existe desde antes que Docker y usa los mismos mecanismos del kernel.</p></div>
+<div class="slide-copy"><p>Incus es un administrador que trabaja sobre LXC y permite manejar contenedores y también VM con una línea de comandos. Es la continuación comunitaria de LXD.</p></div>
+<div class="slide-copy"><p>Un contenedor de LXC o Incus se parece a un Debian mínimo: tiene su <code>init</code>, se le instalan paquetes y se le asignan direcciones, como a cualquier otro equipo.</p></div>
+<div class="slide-copy"><p>Hoy los nombramos y no los usamos.</p></div>
+<aside class="notes"><p>sin práctica. Si preguntan por la diferencia con Docker: a LXC se lo llama contenedor de sistema, porque arranca su propio <code>init</code> y varios servicios; Docker y Podman son de aplicación, un programa por contenedor que termina cuando termina el programa. Incus es una continuación comunitaria de LXD; el origen exacto es dato de contexto, sin comprobar en esta preparación.</p>
+</aside>
+</section>
+
+<section id="los_ct_de_proxmox" data-state="no_footer"><h3>Los CT de Proxmox</h3>
+<div class="slide-copy"><p><a href="https://linux.idepba.com.ar/clase2.html#/tipos_hipervisor" target="_blank" rel="noopener noreferrer">Proxmox</a> VE administra dos tipos de máquinas: las VM (con KVM) y los CT, que son contenedores LXC.</p></div>
+<table class="compact-table">
+<thead>
+<tr>
+<th></th>
+<th>VM</th>
+<th>CT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kernel</td>
+<td>propio</td>
+<td>el del anfitrión</td>
+</tr>
+<tr>
+<td>Sistema invitado</td>
+<td>cualquiera, también Windows</td>
+<td>solo Linux</td>
+</tr>
+<tr>
+<td>Arranque y consumo</td>
+<td>más pesado</td>
+<td>más liviano</td>
+</tr>
+<tr>
+<td>Aislamiento</td>
+<td>fuerte</td>
+<td>menor, comparte kernel</td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><ul>
+<li>CT: servicios Linux livianos que se administran como una máquina más (DNS, un servidor web, una base de datos).</li>
+<li>VM: cuando hace falta otro sistema operativo, otro kernel o más aislamiento.</li>
+</ul></div>
+<aside class="notes"><p>Proxmox se nombró en la clase 2 como hipervisor. Los CT se crean desde una plantilla y se ven en la misma interfaz web que las VM. Criterio de elección propuesto; sin práctica y sin Proxmox para comprobar en esta preparación.</p>
+</aside>
+</section>
+
+<section id="docker_podman_y_oci" data-state="no_footer"><h3>Docker, Podman y OCI</h3>
+<div class="slide-copy"><ul>
+<li><a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer">Docker</a> popularizó los contenedores en 2013. Es la herramienta más usada.</li>
+<li><a href="https://podman.io/" target="_blank" rel="noopener noreferrer">Podman</a> hace lo mismo con casi los mismos comandos, pero sin un servicio central y sin necesitar root. Lo desarrolla Red Hat y es el que viene con Rocky y la familia Red Hat.</li>
+<li>OCI (<em>Open Container Initiative</em>) define el formato de las imágenes y cómo se ejecuta un contenedor.</li>
+</ul></div>
+<div class="slide-copy"><p>Por la OCI, una imagen sirve en Docker y en Podman.</p></div>
+<aside class="notes"><p>la OCI la sostiene la Linux Foundation. La imagen que se baja con Docker se usa igual con Podman; así se hace en los laboratorios. Fechas y organizaciones de esta diapositiva son de conocimiento general, sin verificar contra una fuente en esta preparación. También existen <code>containerd</code> y <code>runc</code>, que son los componentes que Docker usa por dentro y que Podman reemplaza con <code>crun</code>; en la prueba, Podman en Rocky usó <code>crun</code> 1.27.</p>
+</aside>
+</section>
+
+<section id="cuando_los_contenedores_son_muchos" data-state="no_footer"><h3>Escalabilidad de contenedores</h3>
+<div class="slide-copy"><p>Un solo equipo se maneja con Docker o Podman. Cuando hay muchos equipos y muchos contenedores, hace falta un orquestador, que decide dónde corre cada uno, los reinicia y los reparte.</p></div>
+<div class="slide-copy"><ul>
+<li>Kubernetes es el orquestador más usado.</li>
+<li>Docker Swarm viene con Docker y es más sencillo.</li>
+</ul></div>
+<div class="slide-copy"><p>Hoy solo los nombramos. Nos quedamos con uno o dos contenedores en un equipo.</p></div>
+<aside class="notes"><p>sin práctica. Si preguntan por Kubernetes: es un curso entero.</p>
+</aside>
+</section>
+
+<section id="consultas_2" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>LXC e Incus</li>
+<li>CT y VM en Proxmox</li>
+<li>Docker, Podman y la OCI</li>
+<li>Orquestadores: solo nombrados</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="imagenes_y_contenedores" data-state="customevent"><h2>Imágenes y contenedores</h2>
+
+</section>
+
+<section id="imagen_y_contenedor" data-state="no_footer"><h3>Imagen y contenedor</h3>
+<div class="slide-copy"><p>Una imagen es una plantilla: el programa y los archivos que necesita, armados de antemano. No se ejecuta ni se modifica.</p></div>
+<div class="slide-copy"><p>Un contenedor es una instancia de esa imagen en marcha.</p></div>
+<div class="slide-copy"><p>Es la relación entre una receta y los platos que se cocinan con ella. Una receta sirve para muchos platos, y borrar un plato no borra la receta.</p></div>
+<div class="slide-copy"><ul>
+<li>Con una imagen se pueden crear muchos contenedores.</li>
+<li>Si borramos el contenedor, la imagen queda.</li>
+</ul></div>
+<aside class="notes"><p>el término en inglés es <em>image</em>; no confundir con una imagen de disco (ISO) ni con una imagen de VM (OVA). Si ayuda: la OVA de Rocky del curso es algo parecido a una imagen, de una VM.</p>
+</aside>
+</section>
+
+<section id="capas_y_capa_escribible" data-state="no_footer"><h3>Capas y capa escribible</h3>
+<img src="img/c20/capas-imagen.svg" alt="Una imagen httpd 2.4 como pila de cuatro capas de solo lectura: Debian trixie-slim, bibliotecas y certificados, Apache 2.4.71 compilado y el script de arranque. Arriba, dos contenedores, web1 y web2, comparten esa imagen y cada uno tiene su propia capa escribible" class="diagrama tema-claro"><img src="img/c20/capas-imagen-oscuro.svg" alt="Una imagen httpd 2.4 como pila de cuatro capas de solo lectura: Debian trixie-slim, bibliotecas y certificados, Apache 2.4.71 compilado y el script de arranque. Arriba, dos contenedores, web1 y web2, comparten esa imagen y cada uno tiene su propia capa escribible" class="diagrama tema-oscuro">
+<div class="slide-copy"><ul>
+<li>Una imagen se arma en capas que se descargan por separado y solo se leen.</li>
+<li>Al crear el contenedor, Docker agrega arriba una capa donde escribe.</li>
+<li>Al borrar el contenedor, esa capa desaparece.</li>
+</ul></div>
+<aside class="notes"><p>las capas del dibujo salen de <code>docker history httpd:2.4</code> (en <code>validacion/httpd-capas-2026-11-15.txt</code>). La base es Debian trixie-slim: la capa de abajo de <code>httpd:2.4</code> es idéntica, por su huella, a la única capa de <code>debian:trixie-slim</code>. <code>docker history</code> muestra más líneas que capas con contenido: las de tamaño 0 B (<code>ENV</code>, <code>CMD</code>, <code>EXPOSE</code>, <code>STOPSIGNAL</code>) son solo metadatos. El dibujo agrupa en cuatro: Debian (87,7 MB), bibliotecas y certificados (7 MB, sumada una capa de 16,4 kB que crea la carpeta de Apache), Apache 2.4.71 compilado (35,1 MB, con una capa de 4,1 kB del directorio de trabajo) y el script <code>httpd-foreground</code> (20,5 kB). Los tamaños son los de la imagen de hoy y cambian con cada versión. Es el motivo de que los datos importantes no se guarden en el contenedor, tema de la sección Docker. Se sacó el <code>docker pull</code> con las líneas de capas: con el dibujo alcanza.</p>
+</aside>
+</section>
+
+<section id="registros_y_nombre_de_una_imagen" data-state="no_footer"><h3>Registros y nombre de una imagen</h3>
+<div class="slide-copy"><p>Las imágenes se bajan de un registro: un servidor que las guarda. El más usado es Docker Hub (<code>docker.io</code>). Otros son <code>quay.io</code> y <code>ghcr.io</code>.</p></div>
+<div class="slide-copy"><p>El nombre completo tiene partes:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>docker.io/library/httpd:2.4</code></pre>
+<table class="compact-table">
+<thead>
+<tr>
+<th>Parte</th>
+<th>En el ejemplo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Registro</td>
+<td><code>docker.io</code></td>
+<td>dónde está</td>
+</tr>
+<tr>
+<td>Usuario o grupo</td>
+<td><code>library</code></td>
+<td>quién la publica; <code>library</code> son las oficiales</td>
+</tr>
+<tr>
+<td>Imagen</td>
+<td><code>httpd</code></td>
+<td>el programa</td>
+</tr>
+<tr>
+<td>Etiqueta</td>
+<td><code>2.4</code></td>
+<td>la versión</td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><p>Docker completa lo que falta: <code>httpd:2.4</code> es <code>docker.io/library/httpd:2.4</code>. Si no hay etiqueta, usa <code>latest</code>.</p></div>
+<aside class="notes"><p>conviene escribir siempre la etiqueta. <code>latest</code> es solo un nombre y puede cambiar de versión cuando se publica una nueva. En la prueba la etiqueta <code>2.4</code> bajó Apache 2.4.71. Podman no completa el registro por su cuenta; se ve en su sección.</p>
+</aside>
+</section>
+
+<section id="ciclo_de_vida_de_un_contenedor" data-state="no_footer"><h3>Ciclo de vida de un contenedor</h3>
+<img src="img/c20/ciclo-vida.svg" alt="Cuatro estados en fila: imagen, corriendo, detenido y borrado. Docker run lleva de imagen a corriendo, docker stop de corriendo a detenido, docker start de detenido a corriendo y docker rm de detenido a borrado. Una flecha de corriendo a detenido indica que el programa termina, como hello-world. Al borrar el contenedor la imagen queda" class="diagrama tema-claro"><img src="img/c20/ciclo-vida-oscuro.svg" alt="Cuatro estados en fila: imagen, corriendo, detenido y borrado. Docker run lleva de imagen a corriendo, docker stop de corriendo a detenido, docker start de detenido a corriendo y docker rm de detenido a borrado. Una flecha de corriendo a detenido indica que el programa termina, como hello-world. Al borrar el contenedor la imagen queda" class="diagrama tema-oscuro">
+<div class="slide-copy"><p>Un contenedor detenido sigue existiendo y se ve con <code>docker ps -a</code>.</p></div>
+<aside class="notes"><p>el dibujo reemplaza el diagrama de texto y la tabla de comandos. <code>docker run</code> crea el contenedor a partir de una imagen y lo arranca; <code>docker stop</code> lo detiene; <code>docker start</code> lo arranca otra vez, con lo que había en su capa; <code>docker rm</code> lo borra, con su capa. <code>docker ps</code> solo lista los que están corriendo. Si el programa principal del contenedor termina, el contenedor queda <code>Exited</code>; se ve en la prueba de <code>hello-world</code>, que imprime el mensaje y termina.</p>
+</aside>
+</section>
+
+<section id="consultas_3" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Imagen y contenedor</li>
+<li>Capas y capa escribible</li>
+<li>Registro, nombre y etiqueta</li>
+<li>Crear, detener, arrancar y borrar</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="docker" data-state="customevent"><h2>Docker</h2>
+
+</section>
+
+<section id="como_esta_armado_docker" data-state="no_footer"><h3>Cómo está armado Docker</h3>
+<div class="slide-copy"><p>Docker tiene dos partes:</p></div>
+<div class="slide-copy"><ul>
+<li>Un servicio, <code>dockerd</code>, que corre como root, guarda las imágenes y crea los contenedores.</li>
+<li>Un cliente, el comando <code>docker</code>, que le pide cosas al servicio por un socket: <code>/var/run/docker.sock</code>.</li>
+</ul></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ ls -l /var/run/docker.sock
+srw-rw---- 1 root docker 0 Nov 13 09:04 /var/run/docker.sock</code></pre>
+<div class="slide-copy"><p>El servicio lo administra systemd, como cualquier otro: <code>systemctl status docker</code>, como en la <a href="https://linux.idepba.com.ar/clase10.html#/leer_systemctl_status" target="_blank" rel="noopener noreferrer">clase 10</a>.</p></div>
+<div class="slide-copy"><p>El socket pertenece a root y al grupo <code>docker</code>. Quien está en ese grupo puede dar órdenes al servicio.</p></div>
+<aside class="notes"><p>el socket es el que importa en la sección de Seguridad. Debajo de <code>dockerd</code> trabajan <code>containerd</code> y <code>runc</code>, que no hace falta explicar. En el equipo de prueba, <code>docker.service</code> figura dentro de <code>system.slice</code>. El cliente puede hablar con un servicio remoto; no se muestra.</p>
+</aside>
+</section>
+
+<section id="instalar_docker_en_debian" data-state="no_footer"><h3>Instalar Docker en Debian</h3>
+<div class="slide-copy"><p>Usamos los paquetes de Debian: se instalan con <code>apt</code>, como cualquier otro, y se actualizan con el sistema.</p></div>
+<pre class="codigo_shadow clipboard"><code class="bash codigo-redondo" data-trim>sudo apt install docker.io docker-compose</code></pre>
+<div class="slide-copy"><p>En Debian 13 son Docker 26.1.5 y Compose 2.26.1. La instalación y la comprobación las hacemos en el laboratorio.</p></div>
+<div class="slide-copy"><p>Para usarlo vamos a escribir <code>sudo docker</code>, porque el usuario del curso no está en el grupo <code>docker</code>. Por qué no lo agregamos al grupo, lo vemos en Seguridad.</p></div>
+<aside class="notes"><p>esta diapositiva junta la instalación y la comprobación, que eran dos; el detalle va al laboratorio. <code>docker.io</code> trae el servicio, el cliente y lo que necesitan; <code>docker-compose</code> agrega el comando <code>docker compose</code>. Para comprobar: <code>systemctl status docker</code>, <code>docker --version</code> (dio <code>Docker version 26.1.5+dfsg1, build a72d7cd</code>), <code>docker compose version</code> (dio <code>Docker Compose version 2.26.1-4</code>) y <code>sudo docker ps</code>. Ver la versión no necesita hablar con el servicio; sin <code>sudo</code>, <code>docker ps</code> falla con «permission denied» al abrir el socket. En la VM Debian del Laboratorio 19.1 el paquete dejó el servicio activo y habilitado, y <code>docker ps</code> sin <code>sudo</code> dio ese error (validación). Decisión del docente: se instala el paquete de Debian en el laboratorio. Probado: <code>apt-get install -y docker.io docker-compose</code> en un contenedor <code>debian:13</code> (<code>--privileged</code>), con <code>dockerd</code> lanzado a mano porque no hay systemd; dejó <code>docker.io 26.1.5+dfsg1-9+deb13u1</code>, <code>docker-compose 2.26.1-4</code>, <code>containerd 1.7.24</code> y <code>runc 1.1.15</code>, y <code>docker run hello-world</code> funcionó (registro). El <code>apt install</code> con <code>sudo</code> no se probó así: ahí se corrió como root, sin <code>sudo</code>. El <code>dockerd</code> anidado eligió solo el motor de almacenamiento <code>vfs</code>; en una VM va a usar <code>overlay2</code> (no se probó). Con el paquete de Debian la versión se queda en la 26 y recibe solo correcciones; el repositorio oficial de Docker da la versión más nueva y se explica en su <a href="https://docs.docker.com/engine/install/debian/" target="_blank" rel="noopener noreferrer">guía de instalación en Debian</a>, con repositorio y clave de terceros. No se instaló ni se probó. El resto de las salidas de esta sección son de Docker 29.4.3 de este equipo; los comandos son los mismos.</p>
+</aside>
+</section>
+
+<section id="un_primer_contenedor" data-state="no_footer"><h3>Un primer contenedor</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo docker run hello-world
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+4f55086f7dd0: Pull complete
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.</code></pre>
+<div class="slide-copy"><ul>
+<li>No tenía la imagen: la bajó de Docker Hub.</li>
+<li>Creó el contenedor, imprimió el mensaje y terminó.</li>
+</ul></div>
+<div class="slide-copy"><p>Nos dice que Docker funciona y que llega a Internet.</p></div>
+<aside class="notes"><p>salida recortada: se sacaron las líneas de <code>Digest</code> y el texto que explica los pasos de Docker. El mensaje completo está en el registro de la prueba. La imagen pesa pocos kilobytes (25,9 kB en el listado de la prueba): es un solo programa. Con <code>docker ps -a</code> se ve el contenedor <code>Exited</code>.</p>
+</aside>
+</section>
+
+<section id="un_servicio_en_una_linea" data-state="no_footer"><h3>Un servicio en una línea</h3>
+<div class="slide-copy"><p>Un servidor web Apache, andando, con una sola línea:</p></div>
+<pre class="codigo_shadow clipboard"><code class="bash codigo-redondo" data-trim>sudo docker run -d --name web -p 8080:80 httpd:2.4</code></pre>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ curl -s http://localhost:8080
+&lt;title&gt;It works! Apache httpd&lt;/title&gt;
+&lt;p&gt;It works!&lt;/p&gt;</code></pre>
+<div class="slide-copy"><p>No instalamos Apache ni tocamos su configuración. Docker bajó la imagen, creó el contenedor y lo dejó corriendo en el puerto 8080.</p></div>
+<div class="slide-copy"><p>Lo que escribe Apache se ve con <code>sudo docker logs web</code>. El paso a paso lo hacemos en el laboratorio.</p></div>
+<aside class="notes"><p>es la idea que tiene que quedar: un servicio completo con una línea. Las opciones se nombran de palabra, sin detenerse: <code>-d</code> en segundo plano, <code>--name web</code> un nombre propio, <code>-p 8080:80</code> el puerto (se explica en la diapositiva siguiente) y <code>httpd:2.4</code> la imagen oficial de Apache. Con <code>sudo docker ps</code> se ve corriendo; en la prueba: <code>1e67d427afb9   httpd:2.4   Up 2 seconds   0.0.0.0:8080-&gt;80/tcp, [::]:8080-&gt;80/tcp   web</code> (sin las columnas <code>COMMAND</code> y <code>CREATED</code>). La salida de <code>curl</code> está recortada: la página real tiene nueve líneas, y se dejaron solo el título y el párrafo. <code>docker logs web</code> mostró, entre otras, la línea del pedido de <code>curl</code>: <code>172.17.0.1 - - [14/Nov/2026:01:02:32 +0000] "GET / HTTP/1.1" 200 191</code>; <code>172.17.0.1</code> es el anfitrión visto desde la red de Docker. Docker guarda por defecto la salida de cada contenedor en sus propios archivos y no en el journal (comparar con <code>journalctl -u</code>, <a href="https://linux.idepba.com.ar/clase14.html#/por_programa_y_por_texto" target="_blank" rel="noopener noreferrer">clase 14</a>); el driver de logs del paquete de Debian no se comprobó (<code>sudo docker info --format '{{.LoggingDriver}}'</code> en la VM). <code>docker logs -f web</code> sigue el log, como <code>tail -f</code>. La imagen se bajó en este primer <code>run</code>, así que la primera vez tarda más que las siguientes.</p>
+</aside>
+</section>
+
+<section id="que_significa_publicar_un_puerto" data-state="no_footer"><h3>Qué significa publicar un puerto</h3>
+<div class="slide-copy"><p>Dentro del contenedor, Apache escucha en el puerto 80 de su propia red. Desde afuera no se ve.</p></div>
+<div class="slide-copy"><p>Publicar es decir: lo que llegue al puerto 8080 del anfitrión, va al puerto 80 del contenedor.</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>-p 8080:80
+   │    └─ puerto del contenedor
+   └────── puerto del anfitrión</code></pre>
+<div class="slide-copy"><p>Va primero el del anfitrión. Si el 8080 ya está ocupado, Docker no arranca el contenedor: se elige otro puerto.</p></div>
+<div class="slide-copy"><p><code>sudo docker ps</code> lo muestra como <code>0.0.0.0:8080-&gt;80/tcp</code>: escucha en todas las direcciones del equipo, como vimos en los <a href="https://linux.idepba.com.ar/clase17.html#/puertos" target="_blank" rel="noopener noreferrer">puertos de la clase 17</a>.</p></div>
+<aside class="notes"><p>el orden <code>anfitrión:contenedor</code> es la confusión habitual. Docker publica en <code>0.0.0.0</code> y en IPv6 (<code>[::]</code>), como se ve en la prueba. Para limitarlo a la propia máquina: <code>-p 127.0.0.1:8080:80</code>, que es la sintaxis de la documentación y no se probó acá; se relaciona con <a href="https://linux.idepba.com.ar/clase17.html#/escuchar_solo_donde_hace_falta" target="_blank" rel="noopener noreferrer">escuchar solo donde hace falta</a>. El mensaje de puerto ocupado no se probó. En el laboratorio, <code>8080</code> en la VM y un reenvío de VirtualBox para abrirlo desde el navegador del anfitrión.</p>
+</aside>
+</section>
+
+<section id="el_contenedor_visto_desde_el_anfitrion" data-state="no_footer"><h3>El contenedor visto desde el anfitrión</h3>
+<div class="slide-copy"><p>Desde el anfitrión, Apache es un proceso más:</p></div>
+<pre class="codigo_shadow clipboard"><code class="bash codigo-redondo" data-trim>ps -o pid,user,cmd -C httpd
+    PID USER     CMD
+  41063 root     httpd -DFOREGROUND
+  41138 www-data httpd -DFOREGROUND
+  41139 www-data httpd -DFOREGROUND
+  41140 www-data httpd -DFOREGROUND</code></pre>
+<div class="slide-copy"><p>El comando <code>ps</code> lo ve como cualquier otro programa. Los procesos del contenedor son procesos del anfitrión.</p></div>
+<aside class="notes"><p><code>ps</code> salió sin <code>sudo</code> y mostró los procesos del contenedor porque el kernel es uno. Los números de PID cambian en cada prueba. <code>docker top web</code> muestra lo mismo con el <code>PPID</code>. En el registro de la prueba, dentro del contenedor el primer proceso de Apache figura como PID 1 (en el log de Apache: <code>[pid 1:tid 1]</code>), y desde el anfitrión es el 41063: mismo proceso, dos números. Dentro del contenedor, <code>cat /etc/hostname</code> dio <code>1e67d427afb9</code>, que es el ID del contenedor que se ve en <code>docker ps</code>. La imagen de <code>httpd</code> no trae el comando <code>ip</code>.</p>
+</aside>
+</section>
+
+<section id="que_pasa_con_los_datos" data-state="no_footer"><h3>¿Qué pasa con los datos?</h3>
+<div class="slide-copy"><p>Si no hacemos nada, lo que el contenedor escribe queda en su capa escribible. Mientras el contenedor exista, los datos siguen. Si se borra, se pierden.</p></div>
+<div class="slide-copy"><p><code>exec</code> ejecuta un comando dentro del contenedor en marcha:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo docker exec web sh -c \
+    'echo "&lt;h1&gt;Hola&lt;/h1&gt;" &gt; /usr/local/apache2/htdocs/index.html'
+$ curl -s http://localhost:8080
+&lt;h1&gt;Hola&lt;/h1&gt;</code></pre>
+<table class="compact-table">
+<thead>
+<tr>
+<th>Qué hacemos</th>
+<th>¿Se pierde la página?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Detener y arrancar (<code>stop</code>, <code>start</code>)</td>
+<td>no: sigue «Hola»</td>
+</tr>
+<tr>
+<td>Reiniciar el equipo</td>
+<td>no, si el contenedor no se borra</td>
+</tr>
+<tr>
+<td>Borrar el contenedor (<code>rm</code>) y crearlo de nuevo</td>
+<td>sí: vuelve «It works!»</td>
+</tr>
+<tr>
+<td>Recrearlo para usar una imagen nueva</td>
+<td>sí, por lo mismo</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes"><p>prueba real en <code>validacion/docker-datos-capa-2026-11-15.txt</code>: con <code>httpd:2.4</code>, después de <code>stop</code> y <code>start</code> y de <code>docker restart</code>, <code>curl</code> siguió dando <code>&lt;h1&gt;Hola&lt;/h1&gt;</code>; con <code>docker rm -f</code> y un <code>run</code> nuevo volvió <code>It works!</code>. «Reiniciar el equipo» no se probó: es lo que se espera, porque el reinicio detiene y arranca los contenedores sin borrarlos, pero hay que comprobarlo en la VM. La última fila es la misma del <code>rm</code>: actualizar la imagen implica borrar y recrear. Salida de <code>curl</code> de <code>It works!</code> recortada, como en «Un servicio en una línea». Es el motivo de la diapositiva siguiente: lo que importa se guarda afuera.</p>
+</aside>
+</section>
+
+<section id="guardar_los_datos_afuera" data-state="no_footer"><h3>Guardar los datos afuera</h3>
+<div class="slide-copy"><p>Para que los datos sobrevivan al contenedor, se guardan fuera de su capa. Hay dos formas:</p></div>
+<div class="slide-copy"><ul>
+<li>Montaje de un directorio del anfitrión (<em>bind mount</em>): una carpeta del anfitrión aparece dentro del contenedor. Los archivos están en el anfitrión y se editan desde ahí.</li>
+<li>Volumen con nombre (<em>named volume</em>): un espacio que administra Docker, en <code>/var/lib/docker/volumes/</code>.</li>
+</ul></div>
+<div class="slide-copy"><p>Al borrar el contenedor, las dos quedan. El contenedor nuevo vuelve a montarlas y encuentra todo.</p></div>
+<aside class="notes"><p>esta diapositiva no muestra comandos ni sintaxis, por decisión del docente; tampoco se practica en el laboratorio, que queda corto. La sintaxis es <code>-v origen:destino</code>. Pruebas del 13 de noviembre, en datos y cgroups y en volumen: con un directorio montado, un cambio en el archivo se veía al instante, y después de <code>stop</code>, <code>rm</code> y un <code>run</code> nuevo con el mismo montaje la página seguía. <code>docker inspect</code> mostró el montaje como <code>Type: bind</code>. Con un volumen, otro contenedor leyó el archivo que escribió el primero; desde un usuario común, <code>ls /var/lib/docker/volumes</code> dio <code>Permission denied</code>. Así se actualiza un servicio: se baja la imagen nueva, se borra el contenedor y se vuelve a crear con el mismo montaje; la actualización con <code>pull</code> no se probó. Si preguntan por Rocky: con SELinux activo, el montaje de un directorio con Podman lleva <code>:Z</code> al final (<code>man podman-run</code>); no se probó.</p>
+</aside>
+</section>
+
+<section id="docker_compose" data-state="no_footer"><h3>Docker Compose</h3>
+<div class="slide-copy"><p>Escribir el <code>docker run</code> completo cada vez es incómodo. Compose lo describe en un archivo, <code>compose.yaml</code>, y levanta todo con un comando:</p></div>
+<pre class="codigo_shadow clipboard"><code class="yaml codigo-redondo" data-trim>services:
+  web:
+    image: httpd:2.4
+    ports:
+      - "8080:80"
+    restart: unless-stopped</code></pre>
+<pre class="codigo_shadow clipboard"><code class="bash codigo-redondo" data-trim>sudo docker compose up -d
+sudo docker compose ps
+sudo docker compose down</code></pre>
+<div class="slide-copy"><p><code>restart: unless-stopped</code> hace que el contenedor vuelva a arrancar con el equipo.</p></div>
+<aside class="notes"><p>un solo servicio, que es el alcance acordado; los compose con varios servicios quedan para el curso de Docker. Se ejecuta desde la carpeta del <code>compose.yaml</code>; el nombre del proyecto es el de la carpeta (<code>miweb-web-1</code> en la prueba). <code>down</code> borra el contenedor y la red que creó. El ejemplo del archivo no monta ningún directorio, para no mostrar la sintaxis; en la prueba llevaba además un <code>volumes:</code> con <code>./sitio</code> y el directorio seguía después del <code>down</code>. <code>compose.yaml</code> es el nombre actual; <code>docker-compose.yml</code> también se reconoce. <code>restart: unless-stopped</code> se escribió, pero no se probó con un reinicio del equipo.</p>
+</aside>
+</section>
+
+<section id="consultas_4" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Cómo está armado Docker y cómo se instala en Debian</li>
+<li><code>run</code>, <code>ps</code>, <code>logs</code>, <code>exec</code>, <code>stop</code> y <code>rm</code></li>
+<li>Publicar un puerto con <code>-p</code></li>
+<li>Qué pasa con los datos y cómo guardarlos afuera</li>
+<li>Compose con un servicio</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="podman" data-state="customevent"><h2>Podman</h2>
+
+</section>
+
+<section id="sin_servicio_central_y_sin_root" data-state="no_footer"><h3>Sin servicio central y sin root</h3>
+<div class="slide-copy"><p>Podman tiene los mismos comandos que Docker, con dos diferencias de fondo:</p></div>
+<div class="slide-copy"><ul>
+<li>No hay un servicio central. Cada contenedor lo supervisa un programa chico, <code>conmon</code>.</li>
+<li>Un usuario común puede crear contenedores sin ser root (<em>rootless</em>). Los procesos del contenedor son del usuario, no de root.</li>
+</ul></div>
+<div class="slide-copy"><p>Sin root no se pueden usar los puertos menores de 1024. Por eso publicamos el 8080 y no el 80.</p></div>
+<pre class="codigo_shadow clipboard"><code class="bash codigo-redondo" data-trim>ps -e -o pid,ppid,user,cmd --forest
+  249     1 root  /usr/bin/conmon --api-version 1 -c 553d8a50687c...
+  251   249 root   \_ httpd -DFOREGROUND
+  255   251 33         \_ httpd -DFOREGROUND</code></pre>
+<div class="slide-copy"><p>En Rocky 9 Podman viene en los repositorios: <code>sudo dnf install podman</code>.</p></div>
+<aside class="notes"><p>la salida es de un contenedor Rocky 9.8 con Podman 5.8.2 corriendo como root, y está recortada: sin <code>fuse-overlayfs</code> ni la línea de <code>ps</code>, con un solo hijo de <code>httpd</code> y la línea de <code>conmon</code> acortada. No hay <code>podman.service</code>; en el equipo de prueba <code>conmon</code> es el padre de <code>httpd</code>. El modo rootless no se pudo probar dentro de un contenedor (falló <code>newuidmap</code> por el entorno anidado). En la VM Rocky del Laboratorio 19.2 sí: Podman 5.8.2, los procesos <code>httpd</code> figuran como del usuario y, los hijos, con el UID 100032, y <code>-p 80:80</code> sin root falló con <code>Failed to bind port 80 (Permission denied)</code> (validación). En Debian 13 también está: <code>podman</code> 5.4.2 en <code>apt-cache policy</code>.</p>
+</aside>
+</section>
+
+<section id="los_mismos_comandos" data-state="no_footer"><h3>Los mismos comandos</h3>
+<div class="slide-copy"><p>Los mismos ejemplos de Docker, con <code>podman</code> en lugar de <code>docker</code>:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ podman run -d --name web -p 8080:80 docker.io/library/httpd:2.4
+$ podman ps
+CONTAINER ID  IMAGE                        STATUS        PORTS                 NAMES
+d6770d56ddb5  docker.io/library/httpd:2.4  Up 2 seconds  0.0.0.0:8080-&gt;80/tcp  web
+$ curl -s http://localhost:8080 | grep -E 'title|&lt;p&gt;'
+&lt;title&gt;It works! Apache httpd&lt;/title&gt;
+&lt;p&gt;It works!&lt;/p&gt;
+$ podman logs web
+10.88.0.1 - - [15/Nov/2026:21:53:04 +0000] "GET / HTTP/1.1" 200 191
+$ podman stop web
+$ podman rm web</code></pre>
+<div class="slide-copy"><p>Con Podman escribimos el nombre completo de la imagen, con el registro.</p></div>
+<aside class="notes"><p>salida de la prueba en Rocky 9.8 (registro), sin <code>sudo</code> porque el contenedor corre como root. <code>podman ps</code> recortado: sin las columnas <code>COMMAND</code> y <code>CREATED</code>. <code>podman logs web</code> se recortó a la última de las dos líneas que se pidieron (<code>tail -2</code>) y no es el log completo. En una VM con rootless, el usuario no usa <code>sudo</code>. La imagen es la misma de Docker Hub, porque ambos siguen la OCI. Si alguien pregunta por qué con Docker alcanza <code>httpd:2.4</code>: Docker completa el registro por su cuenta y Podman, por defecto, no (con <code>podman pull httpd</code> en el contenedor Rocky de la prueba, sin terminal, falló con «short-name resolution enforced»; con una terminal, Podman pregunta de qué registro). En la VM Rocky del laboratorio el nombre corto anduvo porque la imagen ya estaba bajada, y <code>hello-world</code> tiene un alias a <code>quay.io/podman/hello</code>: con el nombre completo se evita la sorpresa. El detalle está en el registro del 13 y no va en diapositivas.</p>
+</aside>
+</section>
+
+
+
+<section id="docker_y_podman" data-state="no_footer"><h3>Docker y Podman</h3>
+<table class="compact-table">
+<thead>
+<tr>
+<th></th>
+<th>Docker</th>
+<th>Podman</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Servicio central</td>
+<td><code>dockerd</code>, como root</td>
+<td>ninguno</td>
+</tr>
+<tr>
+<td>Usuario común</td>
+<td>con el grupo <code>docker</code>, que da acceso de root</td>
+<td>rootless</td>
+</tr>
+<tr>
+<td>Comando</td>
+<td><code>docker</code></td>
+<td><code>podman</code>, casi igual</td>
+</tr>
+<tr>
+<td>Imágenes</td>
+<td>del formato OCI</td>
+<td>del formato OCI</td>
+</tr>
+<tr>
+<td>Compose</td>
+<td><code>docker compose</code></td>
+<td><code>podman-compose</code>, en Rocky desde EPEL</td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><p>Se pueden usar los dos. Docker es lo más común en tutoriales y en equipos de desarrollo; Podman, en la familia Red Hat.</p></div>
+<aside class="notes"><p>cada fila sale de lo probado, salvo la de Compose (<code>podman-compose</code> no se ejecutó). Rootless se comprobó en la VM Rocky del Laboratorio 19.2. Sin la configuración de EPEL, <code>dnf info</code> en Rocky no encuentra <code>podman-compose</code>; con <code>epel-release</code> aparece la versión 1.5.0 en <code>epel</code>. En Debian 13 <code>podman-compose</code> 1.3.0 está en el repositorio principal. Docker también tiene un modo rootless; no se mostró. «Casi igual» porque algunas opciones difieren. Una VM puede tener los dos instalados, pero en el laboratorio se separan para que cada uno sea independiente.</p>
+</aside>
+</section>
+
+<section id="consultas_5" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Podman sin servicio central y rootless</li>
+<li>Los mismos comandos que Docker</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="seguridad" data-state="customevent"><h2>Seguridad</h2>
+
+</section>
+
+<section id="el_grupo_docker" data-state="no_footer"><h3>El grupo docker</h3>
+<div class="slide-copy"><p>Quien puede hablar con el socket de Docker puede pedirle que monte cualquier carpeta del anfitrión dentro de un contenedor. Y <code>dockerd</code> corre como root.</p></div>
+<div class="slide-copy"><p>Me pasó: me olvidé la contraseña de <code>sudo</code>. Entraba por SSH con clave y estaba en el grupo <code>docker</code>, así que la restablecí con un contenedor:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ docker run --rm -it -v /:/host debian:13 chroot /host passwd &lt;usuario&gt;
+New password:
+Retype new password:
+passwd: password updated successfully</code></pre>
+<div class="slide-copy"><p><code>-v /:/host</code> monta todo el sistema del anfitrión en <code>/host</code>, y <code>chroot /host</code> trabaja ahí como root. Estar en el grupo <code>docker</code> equivale a ser root.</p></div>
+<div class="slide-copy"><ul>
+<li>No sumes usuarios a ese grupo sin pensarlo.</li>
+<li>Con <code>sudo</code>, cada uso es una decisión explícita de quien lo escribe.</li>
+<li>Podman rootless evita el problema: el contenedor no tiene más permisos que el usuario.</li>
+</ul></div>
+<aside class="notes"><p>la anécdota es el caso real del docente, en primera persona; ajustarla a gusto. Prueba segura en un contenedor <code>debian:13</code> con <code>dockerd</code> propio (registro): se creó un usuario <code>ana</code> en el grupo <code>docker</code>, sin <code>sudo</code>; como <code>ana</code>, <code>cat /etc/shadow</code> dio <code>Permission denied</code> y el <code>docker run</code> de la diapositiva con <code>passwd ana</code> cambió su contraseña (el hash de <code>/etc/shadow</code> cambió). <code>passwd</code> pide una terminal: en la prueba se la dio <code>script -qc</code> con pausas entre los dos pedidos de contraseña. Sin terminal, <code>echo 'ana:nueva' | docker run --rm -i -v /:/host debian:13 chroot /host chpasswd</code> también funcionó, y la contraseña nueva coincide con el hash (comprobado con <code>crypt</code> de Perl). La salida de <code>passwd</code> se copió del registro; el comando de la diapositiva lleva <code>&lt;usuario&gt;</code> en lugar de <code>ana</code>. Otra forma de verlo, del 13 de noviembre (registro): con <code>docker run --rm -v /etc/shadow:/s:ro debian:13 cut -d: -f1 /s</code> un usuario común del grupo leyó los nombres de <code>/etc/shadow</code>, que él no puede leer con <code>cat</code>. El socket es <code>srw-rw---- 1 root docker</code>. Root dentro del contenedor es el mismo root del anfitrión, aunque Docker le quita algunas capacidades, salvo que se configure otra cosa. Podman rootless se comprobó en la VM Rocky: los procesos del contenedor son del usuario. Esta prueba no se hizo en el equipo del docente ni en una VM: nunca se cambió ninguna contraseña real.</p>
+</aside>
+</section>
+
+<section id="imagenes_de_confianza_y_actualizacion" data-state="no_footer"><h3>Imágenes de confianza y actualización</h3>
+<div class="slide-copy"><p>Una imagen es software de otro. Cuando la bajamos y la ejecutamos, confiamos en quien la armó, igual que con un <a href="https://linux.idepba.com.ar/clase11.html#/firmas_por_que_confiamos" target="_blank" rel="noopener noreferrer">repositorio de terceros</a>.</p></div>
+<div class="slide-copy"><ul>
+<li>Preferir las imágenes oficiales (<code>library/</code> en Docker Hub) o de un editor conocido.</li>
+<li>Fijar la versión con la etiqueta (<code>httpd:2.4</code>) y no usar <code>latest</code>.</li>
+<li>Un contenedor no se actualiza solo: hay que bajar la imagen nueva, borrar el contenedor y crearlo de nuevo.</li>
+</ul></div>
+<div class="slide-copy"><p>Un contenedor con una versión vieja puede tener fallas conocidas aunque el anfitrión esté al día.</p></div>
+<aside class="notes"><p>el procedimiento de actualización (<code>pull</code>, <code>stop</code>, <code>rm</code>, <code>run</code>) se explica con lo ya visto; no se probó con una versión vieja. Un detalle: el anfitrión se actualiza con <code>apt upgrade</code>, pero eso no toca lo que hay dentro de las imágenes.</p>
+</aside>
+</section>
+
+<section id="puertos_publicados_y_firewall" data-state="no_footer"><h3>Puertos publicados y firewall</h3>
+<div class="slide-copy"><p>Cuando publicamos un puerto con <code>-p</code>, Docker lo abre en todas las direcciones del equipo: <code>0.0.0.0:8080</code>, como vimos al publicar el puerto.</p></div>
+<div class="slide-copy"><p>A tener en cuenta:</p></div>
+<div class="slide-copy"><ul>
+<li>Publicar solo lo que hace falta.</li>
+<li>Si el puerto es solo para el propio equipo, publicarlo en <code>127.0.0.1</code>.</li>
+</ul></div>
+</section>
+
+<section id="consultas_6" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Estar en el grupo <code>docker</code> equivale a ser root</li>
+<li>Imágenes oficiales y con versión fija</li>
+<li>Actualizar un contenedor significa recrearlo</li>
+<li>Publicar solo los puertos que hacen falta</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="cierre" data-state="customevent"><h2>Cierre</h2>
+
+</section>
+
+<section id="queres_saber_mas_de_docker" data-state="no_footer"><h3>¿Querés saber más de Docker?</h3>
+<div class="humor"><div class="slide-copy"><p>Hoy vimos lo justo para levantar un servicio y saber dónde quedan sus datos. Para el resto hay un curso entero que armamos con el IDEP, y casualmente lo doy yo XD.</p></div><div class="slide-copy"><p>El año que viene se vuelve a dictar, cualquier cosa me escriben.</p></div></div>
+<div class="slide-copy"><p>Lo que queda para ese curso:</p></div>
+<div class="slide-copy"><ul>
+<li><code>Dockerfile</code> y <code>docker build</code>: armar imágenes propias</li>
+<li>Redes definidas por el usuario</li>
+<li>Compose con varios servicios</li>
+<li>Registros privados</li>
+<li>Montajes y persistencia</li>
+<li>¡Y mucho más!</li>
+</ul></div>
+</section>
+
+<section id="resumen" data-state="no_footer"><h3>Resumen</h3>
+<div class="slide-copy"><ul>
+<li>Un contenedor es un proceso del anfitrión, con su propia vista de los recursos, y se le pueden limitar la CPU y la memoria. No lleva kernel.</li>
+<li>Una imagen es la plantilla; el contenedor es la instancia. El contenedor se borra, los datos van afuera: en un directorio del anfitrión o en un volumen.</li>
+<li>LXC, Incus y los CT de Proxmox se manejan como una VM liviana. Docker y Podman corren un programa por contenedor y usan las mismas imágenes, gracias a la OCI.</li>
+<li>Docker: <code>run -d --name -p</code>, <code>ps</code>, <code>logs</code>, <code>exec</code>, <code>stop</code>, <code>rm</code> y <code>compose.yaml</code>.</li>
+<li>Podman: los mismos comandos, sin servicio central, rootless, con el nombre completo de la imagen.</li>
+<li>El grupo <code>docker</code> equivale a root. Imágenes oficiales con versión fija, y puertos publicados solo si hacen falta.</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<!-- SECCIÓN LABS/PRÁCTICA -->
+
+<section id="labs" data-state="hide_footer" data-transition="slide" data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain"><h2>Actividades prácticas y laboratorios</h2></section>
+
+<section id="labs_clase" data-state="no_footer"><h3>Actividad práctica: Laboratorios 19.1 y 19.2</h3>
+<div class="slide-copy"><p>Los dos laboratorios hacen lo mismo, con otra herramienta:</p></div>
+<div class="slide-copy"><ul>
+<li>Instalar Docker o Podman y probarlo con <code>hello-world</code>.</li>
+<li>Levantar Apache con una línea, en el puerto 8080.</li>
+<li>Probarlo con <code>curl</code> y desde el navegador del anfitrión, con un reenvío de puertos de VirtualBox.</li>
+<li>Dejarlo instalado, sin que arranque solo.</li>
+</ul></div>
+<div class="slide-copy"><p><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab19/lab19.1.md" target="_blank" rel="noopener noreferrer">Laboratorio 19.1: Contenedores con Docker en Debian</a></p></div>
+<div class="slide-copy"><p><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab19/lab19.2.md" target="_blank" rel="noopener noreferrer">Laboratorio 19.2: Contenedores con Podman en Rocky Linux</a></p></div>
+<aside class="notes"><p>los dos enlaces son previstos, no publicados. Laboratorio 19.1: Docker en la VM Debian, reenvío del 8080. Laboratorio 19.2: Podman en la Rocky de la OVA, reenvío del 8081 al 8080 y el 8080 abierto en firewalld hasta el próximo reinicio. Sin red entre las VM y sin depender de laboratorios anteriores: solo Debian con SSH (Laboratorio 3) y la OVA de Rocky. Al final, Docker queda instalado con <code>docker.service</code>, <code>docker.socket</code> y <code>containerd.service</code> deshabilitados (Docker arranca <code>containerd</code> al iniciar: lo comprobó la validación); Podman no tiene servicio que deshabilitar.</p>
+</aside>
+</section>
+
+<section id="referencias" data-state="no_footer"><h3>Referencias</h3>
+<div class="slide-copy"><ul>
+<li>Ayuda local: <code>man docker-run</code>, <code>man podman-run</code>, <code>man podman</code>.</li>
+<li>Docker: <a href="https://docs.docker.com/compose/" target="_blank" rel="noopener noreferrer">documentación de Compose</a>.</li>
+<li>Podman: <a href="https://docs.podman.io/" target="_blank" rel="noopener noreferrer">documentación oficial</a>.</li>
+<li>OCI: <a href="https://opencontainers.org/" target="_blank" rel="noopener noreferrer">Open Container Initiative</a>.</li>
+<li>Incus: <a href="https://linuxcontainers.org/incus/" target="_blank" rel="noopener noreferrer">sitio del proyecto</a> y Proxmox: <a href="https://pve.proxmox.com/wiki/Linux_Container" target="_blank" rel="noopener noreferrer">contenedores LXC</a>.</li>
+</ul></div>
+<aside class="notes"><p>los cinco enlaces respondieron el 2026-11-15. Los nombres de los manuales <code>man docker-run</code> y <code>man podman-run</code> dependen de que el paquete los instale.</p>
+</aside>
+</section>
+</section>
+
+            <section id="fin" data-state="hide_footer" data-transition="slide"
+                data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain">
+                <a href="index.html"><img src="img/logos/idep_logo.png" width="40%" height="40%" alt="Volver al índice del curso"></a>
+            </section>
+
+        </div>
+    </div>
+
+    <footer>
+        <div id="logos-footer" class="footer">
+            <span class="element"><img src="img/logos/cfl_logo.png" class="foot-image" alt="CFL 410"></span>
+            <span class="element"><img src="img/logos/IDEPInformaticaLogo.png" class="foot-image-idep-info" alt="IDEP Informática"></span>
+            <span class="element"><img src="img/logos/ate_logo.svg" class="foot-image" alt="ATE"></span>
+        </div>
+
+        <script>
+            window.addEventListener("load", function () {
+                var revealDiv = document.querySelector("body div.reveal");
+                var footer = document.getElementById("logos-footer");
+                revealDiv.appendChild(footer);
+            });
+        </script>
+    </footer>
+
+    <script src="dist/reveal.js"></script>
+    <script src="dist/plugin/notes.js"></script>
+    <script src="dist/plugin/markdown.js"></script>
+    <script src="dist/plugin/highlight.js"></script>
+    <script src="dist/plugin/zoom.js"></script>
+    <script src="dist/plugin/search.js"></script>
+    <script src="plugin/copycode/copycode.js"></script>
+    <script src="js/clipboard.js"></script>
+
+    <script src="https://multiplex.up.railway.app/socket.io/socket.io.js"></script>
+
+    <script>
+        Reveal.on('customevent', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.display = "table";
+            element.style.opacity = "40%";
+        });
+
+        Reveal.on('hide_footer', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.display = "table";
+            element.style.opacity = "0%";
+        });
+
+        Reveal.on('no_footer', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.opacity = "15%";
+        });
+
+        Reveal.initialize({
+            hash: true,
+
+            copycode: {
+                button: "hover",
+                display: "icons",
+                text: {
+                    copy: "Copiar",
+                    copied: "¡Copiado!"
+                },
+                plaintextonly: true,
+                timeout: 1000,
+                style: {
+                    copybg: "gray",
+                    copiedbg: "green",
+                    copycolor: "black",
+                    copiedcolor: "white",
+                    copyborder: "",
+                    copiedborder: "",
+                    scale: 1,
+                    offset: 0,
+                    radius: 0.2
+                },
+                tooltip: true,
+                iconsvg: {
+                    copy: '',
+                    copied: ''
+                },
+                cssautoload: true,
+                csspath: "",
+                clipboardjspath: ""
+            },
+
+            multiplex: {
+                 secret: null,
+                 id: '8b1d92493d0c9afc5781252bb1e76a52d4f4145c49dbfd1ac71243f50b311a6e',
+                 url: 'https://multiplex.up.railway.app'
+            },
+
+            plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealZoom, RevealSearch, CopyCode]
+        });
+
+        (function () {
+            const toggle = document.getElementById('themeToggle');
+            const iconSun = document.getElementById('iconSun');
+            const iconMoon = document.getElementById('iconMoon');
+            const html = document.documentElement;
+            const lightGradient = 'radial-gradient(#ffffff, #dcffdc)';
+            const darkGradient = 'radial-gradient(#1a1a2e, #16213e)';
+
+            function setTheme(isDark) {
+                if (isDark) {
+                    html.classList.add('dark-theme');
+                    iconSun.classList.remove('visible');
+                    iconSun.classList.add('hidden');
+                    iconMoon.classList.remove('hidden');
+                    iconMoon.classList.add('visible');
+                } else {
+                    html.classList.remove('dark-theme');
+                    iconSun.classList.remove('hidden');
+                    iconSun.classList.add('visible');
+                    iconMoon.classList.remove('visible');
+                    iconMoon.classList.add('hidden');
+                }
+
+                document.querySelectorAll('.reveal .slides section[data-background-gradient]').forEach(function (section) {
+                    section.setAttribute('data-background-gradient', isDark ? darkGradient : lightGradient);
+                });
+
+                if (typeof Reveal !== 'undefined' && typeof Reveal.sync === 'function' && typeof Reveal.isReady === 'function' && Reveal.isReady()) {
+                    Reveal.sync();
+                }
+
+                localStorage.setItem('reveal-theme', isDark ? 'dark' : 'light');
+            }
+
+            var saved = localStorage.getItem('reveal-theme');
+            if (saved === 'dark') {
+                setTheme(true);
+            }
+
+            toggle.addEventListener('click', function () {
+                var isDark = !html.classList.contains('dark-theme');
+                setTheme(isDark);
+            });
+        })();
+    </script>
+
+    <script src="https://multiplex.up.railway.app/client.js"></script>
+</body>
+
+</html>
