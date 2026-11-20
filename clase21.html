@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Administración de servidores GNU/Linux - CFL 410 - Clase 21</title>
+    <link rel="icon" type="image/x-icon" href="/img/logos/tux.svg">
+
+    <link rel="stylesheet" href="dist/reset.css">
+    <link rel="stylesheet" href="dist/reveal.css">
+    <link rel="stylesheet" href="dist/theme/white.css">
+    <link rel="stylesheet" href="dist/plugin/highlight/monokai.css">
+    <link rel="stylesheet" href="css/egg.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+        .theme-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            background: rgba(128, 128, 128, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(128, 128, 128, 0.3);
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .theme-toggle .icon {
+            width: 22px;
+            height: 22px;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+        }
+
+        .theme-toggle .icon-sun {
+            color: #f59e0b;
+        }
+
+        .theme-toggle .icon-moon {
+            color: #6366f1;
+        }
+
+        .theme-toggle .icon.hidden {
+            transform: rotate(90deg) scale(0);
+            opacity: 0;
+            position: absolute;
+        }
+
+        .theme-toggle .icon.visible {
+            transform: rotate(0deg) scale(1);
+            opacity: 1;
+        }
+
+        .reveal .compact-table {
+            width: 92%;
+            font-size: 70%;
+        }
+
+        .reveal .very-compact-table {
+            width: 94%;
+            font-size: 62%;
+        }
+
+        .reveal .two-columns {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .reveal .two-columns > * {
+            flex: 1;
+        }
+
+        .reveal .meme-image {
+            max-height: 47vh;
+            width: auto;
+            border-radius: 0.35rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reveal .meme-answer {
+            margin: 0.22rem 0;
+            font-size: 58%;
+            line-height: 1.15;
+        }
+
+        .reveal .terminal-screenshot {
+            max-height: 57vh;
+            width: auto;
+            border-radius: 0.35rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reveal .shortcut-screenshot {
+            width: 96%;
+            height: auto;
+            margin: 1rem auto;
+            border-radius: 0.25rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .reveal .screenshot-column {
+            max-width: 52%;
+        }
+
+        html.print-pdf .theme-toggle,
+        html.reveal-print .theme-toggle {
+            display: none !important;
+        }
+
+        @media print {
+            .theme-toggle {
+                display: none !important;
+            }
+        }
+
+        html.dark-theme {
+            --r-background-color: #1a1a2e !important;
+            --r-main-color: #e0e0e0 !important;
+            --r-heading-color: #f0f0f0 !important;
+            --r-link-color: #64b5f6 !important;
+            --r-link-color-dark: #42a5f5 !important;
+            --r-link-color-hover: #90caf9 !important;
+            --r-selection-background-color: #64b5f6 !important;
+            --r-selection-color: #1a1a2e !important;
+        }
+
+        html.dark-theme .reveal-viewport {
+            background: #1a1a2e !important;
+            background-color: #1a1a2e !important;
+        }
+
+        html.dark-theme .reveal {
+            color: #e0e0e0 !important;
+        }
+
+        html.dark-theme .reveal h1,
+        html.dark-theme .reveal h2,
+        html.dark-theme .reveal h3,
+        html.dark-theme .reveal h4,
+        html.dark-theme .reveal h5,
+        html.dark-theme .reveal h6 {
+            color: #f0f0f0 !important;
+        }
+
+        html.dark-theme .reveal a {
+            color: #64b5f6 !important;
+        }
+
+        html.dark-theme .reveal a:hover {
+            color: #90caf9 !important;
+        }
+
+        html.dark-theme .reveal .slides section[data-background-gradient] {
+            color: #f0f0f0 !important;
+        }
+
+        html.dark-theme .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        html.dark-theme .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .reveal .slide-copy { font-size: 60%; line-height: 1.3; }
+        .reveal .slide-copy p { margin: 0.6em 0; }
+        .reveal .slide-copy blockquote { width: 92%; }
+        .reveal .slide-copy ul, .reveal .slide-copy ol { margin-bottom: 0.4em; }
+        .reveal .slide-copy code { white-space: nowrap; }
+        .reveal .account-table th, .reveal .account-table td { padding: 0.22em 0.45em; }
+
+        /* Clase 12: tablas y bloques de código (base de la clase 11). */
+        .reveal .compact-table { width: 94%; font-size: 60%; line-height: 1.18; margin: 0.3em auto; }
+        .reveal .compact-table th, .reveal .compact-table td { padding: 0.18em 0.4em; }
+        .reveal .compact-table code { white-space: nowrap; }
+        /* El botón de copiar se ubica en la esquina de .codeblock: el contenedor
+           tiene que medir lo mismo que el bloque para que el botón quede adentro. */
+        .reveal pre { width: 92%; font-size: 50%; margin: 0.4em auto; }
+        .reveal pre code { max-height: none; }
+        .reveal .codeblock { width: 92%; margin: 0.4em auto; }
+        .reveal .codeblock > pre { width: 100%; margin: 0; }
+        .reveal .codeblock > button { transform: scale(0.75); transform-origin: top right; }
+        .reveal .salida-nota { font-size: 80%; opacity: 0.7; margin: 0.1em 0 !important; }
+        .reveal .slide-copy ul ul { margin-top: 0.1em; }
+        #labs_clase h3 { font-size: 1.05em; }
+        /* Margen para que el botón de copiar no tape el final de las líneas. */
+        .reveal .codeblock > pre > code { padding-right: 2.6em; }
+        /* Salidas con líneas largas: letra más chica. */
+        #enlace_simbolico pre { font-size: 45%; }
+        /* Portada: repartir el título en dos líneas parejas. */
+        #inicio h4 { text-wrap: balance; }
+        #discos_fisicos .compact-table td:first-child { white-space: nowrap; }
+        #inicio h4 { text-wrap: balance; }
+        #labs_clase h3 { font-size: 1.05em; }
+
+/* Logo IDEP de la última diapositiva: es negro, se invierte en modo oscuro. */
+html.dark-theme #fin img { filter: invert(1); }
+        /* Clase 21: las salidas largas pasan a la línea siguiente en vez de mostrar barra. */
+        .reveal pre code.text { white-space: pre-wrap; }
+        /* Diagramas SVG con versión clara y oscura (como en las clases 13, 18 y 19). */
+        .reveal img.diagrama { display: block; margin: 0.3em auto; max-height: 52vh; width: auto; max-width: 96%; }
+        .reveal img.diagrama.tema-oscuro { display: none; }
+        html.dark-theme .reveal img.diagrama.tema-claro { display: none; }
+        html.dark-theme .reveal img.diagrama.tema-oscuro { display: block; }
+        /* Cita destacada de la diapositiva «Contenedor». */
+        .reveal blockquote.cita { width: 80%; margin: 0.8em auto; padding: 0.5em 1em; font-size: 70%; font-style: italic; border-left: 0.2em solid #42affa; background: rgba(66, 175, 250, 0.1); box-shadow: none; }
+        /* ¿Querés saber más de Docker?: recuadro simpático. */
+        .reveal .humor { width: 88%; margin: 0.4em auto 0.8em; padding: 0.3em 1em; border: 3px dashed #f59e0b; border-radius: 0.6em; background: rgba(245, 158, 11, 0.12); transform: rotate(-0.8deg); }
+        html.dark-theme .reveal .humor { border-color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+        /* Clase 21: títulos largos en una línea (letra más chica) o repartidos en dos líneas parejas. */
+        #un_directorio_que_esta_en_otro_equipo h3 { font-size: 1.1em; }
+        #servidor_recurso_compartido_y_cliente h3 { font-size: 1.05em; }
+        #revisar_la_configuracion_con_testparm h3 { font-size: 1.08em; }
+        #acceder_desde_linux_mount_t_cifs h3 { font-size: 1.25em; }
+        #montar_un_directorio_por_ssh_sshfs h3 { font-size: 1.12em; }
+        #montaje_permanente_con_archivo_de_credenciales h3, #labs_clase h3 { text-wrap: balance; }
+        /* Salida larga de smbclient -L: letra más chica, como en la clase 20. */
+        #acceder_desde_linux_smbclient pre:not(.clipboard) { font-size: 40%; }
+        #nfs_samba_o_sshfs .compact-table { width: 100%; }
+        #nfs_samba_o_sshfs .compact-table th:nth-child(1) { width: 17%; }
+        #nfs_samba_o_sshfs .compact-table th:nth-child(2) { width: 29%; }
+        #nfs_samba_o_sshfs .compact-table th:nth-child(3) { width: 30%; }
+        #nfs_samba_o_sshfs .compact-table th:nth-child(4) { width: 24%; }
+    </style>
+</head>
+
+<body>
+    <button class="theme-toggle" id="themeToggle" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+        <svg class="icon icon-sun visible" id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="icon icon-moon hidden" id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+    </button>
+
+    <div class="reveal">
+        <div class="slides">
+
+
+
+
+<section>
+<section id="inicio" data-state="customevent" data-transition="slide" data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain"><h3>Administración de servidores GNU/Linux</h3><h4>Clase 21: Compartir recursos por la red</h4><small><p>Módulo 2: Administración de Servidores</p></small></section>
+
+<section id="index" data-state="no_footer"><h3>Temas de la clase 21</h3>
+<div class="slide-copy"><ul>
+<li><a href="#/compartir_archivos_en_red">Compartir archivos en red</a></li>
+<li><a href="#/nfs">NFS</a></li>
+<li><a href="#/samba">Samba</a></li>
+<li><a href="#/otras_formas_de_compartir">Otras formas de compartir: SSHFS e iSCSI</a></li>
+<li><a href="#/permisos">Permisos</a></li>
+<li><a href="#/labs">Actividades prácticas y laboratorios</a></li>
+</ul><p><a href="?print-pdf">Exportar a PDF</a></p></div>
+</section>
+
+<section id="objetivos_de_la_clase" data-state="no_footer"><h3>Objetivos de la clase</h3>
+<div class="slide-copy"><p>Al finalizar vas a poder:</p></div>
+<div class="slide-copy"><ul>
+<li>Explicar qué es un recurso compartido en red y cuándo conviene NFS, Samba o SSHFS.</li>
+<li>Publicar un directorio con NFS y montarlo desde otro equipo.</li>
+<li>Publicar un directorio con Samba y acceder desde Linux.</li>
+<li>Montar un directorio remoto por SSH, sin instalar un servidor nuevo.</li>
+<li>Entender quién queda como dueño de los archivos y por qué pueden fallar los permisos.</li>
+</ul></div>
+</section>
+
+<section id="lo_que_ya_vimos" data-state="no_footer"><h3>Lo que ya vimos</h3>
+<div class="slide-copy"><ul>
+<li><a href="clase8.html#/numeros_y_nombres">Clase 8</a>: el sistema trabaja con números de UID y los nombres son una traducción. Hoy importa en las dos puntas.</li>
+<li><a href="clase9.html#/permisos_en_un_directorio">Clase 9</a>: los permisos de un directorio. Siguen valiendo en el servidor.</li>
+<li><a href="clase10.html#/administrar_un_servicio">Clase 10</a>: administrar un servicio con <code>systemctl</code>.</li>
+<li><a href="clase12.html#/mount_y_umount">Clase 12</a>: <code>mount</code> y <code>umount</code>, y el <a href="clase12.html#/etc_fstab">archivo <code>/etc/fstab</code></a> para montar al arrancar.</li>
+<li><a href="clase17.html#/la_red_del_laboratorio">Clase 17</a>: la red interna entre las dos VM, y los <a href="clase17.html#/puertos">puertos</a>.</li>
+<li><a href="clase18.html#/copiar_la_clave_al_servidor">Clase 18</a>: las claves SSH, y <a href="clase18.html#/sftp_desde_el_explorador_de_archivos">SFTP desde el explorador de archivos</a>.</li>
+</ul></div>
+<aside class="notes"><p>todas las anclas se comprobaron con grep contra los <code>id</code> de las secciones de <code>linux410/clase8.html</code>, <code>clase9.html</code>, <code>clase10.html</code>, <code>clase12.html</code>, <code>clase17.html</code> y <code>clase18.html</code>. Los dos laboratorios arman la red interna a mano, como el Laboratorio 18: Debian es <code>192.168.50.10</code> y Rocky <code>192.168.50.20</code>, con los nombres <code>debian</code> y <code>rocky</code> en <code>/etc/hosts</code>, que agrega cada laboratorio. Hoy cada tema nuevo arranca con la idea y después van los comandos; lo ya visto se nombra y se enlaza.</p>
+</aside>
+</section>
+</section>
+
+<section>
+<section id="compartir_archivos_en_red" data-state="customevent"><h2>Compartir archivos en red</h2>
+
+</section>
+
+<section id="un_directorio_que_esta_en_otro_equipo" data-state="no_footer"><h3>Un directorio que está en otro equipo</h3>
+<div class="slide-copy"><p>Hasta ahora, cada VM trabajó con sus propios discos. Compartir en red permite que un directorio de un equipo aparezca en otro, como si fuera una carpeta local.</p></div>
+<div class="slide-copy"><p>Es como la carpeta de red de una oficina: los archivos están en un solo lugar y cada persona los abre desde su escritorio. El programa que los abre no se entera de que viajan por la red.</p></div>
+<div class="slide-copy"><p>Se usa para:</p></div>
+<div class="slide-copy"><ul>
+<li>Tener los mismos archivos desde varios equipos.</li>
+<li>Guardar datos en un servidor y no en cada máquina.</li>
+<li>Dejar un directorio de documentos para un grupo.</li>
+</ul></div>
+<aside class="notes"><p>la idea ya la tienen del <a href="clase12.html#/mount_y_umount">montaje de la clase 12</a>: una carpeta de la que cuelga otro sistema de archivos. Acá lo que cuelga está en otro equipo.</p>
+</aside>
+</section>
+
+<section id="servidor_recurso_compartido_y_cliente" data-state="no_footer"><h3>Servidor, recurso compartido y cliente</h3>
+<div class="slide-copy"><ul>
+<li>El servidor es el equipo que tiene los archivos y los ofrece.</li>
+<li>El recurso compartido (<em>share</em>, o exportación en NFS) es el directorio concreto que se ofrece.</li>
+<li>El cliente es el equipo que lo monta y lo usa.</li>
+</ul></div>
+<div class="slide-copy"><p>En el curso:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>debian (192.168.50.10)  --- red interna ---&gt;  rocky (192.168.50.20)
+servidor: ofrece el directorio                cliente: lo monta en /mnt</code></pre>
+<div class="slide-copy"><p>Al revés, solo en SSHFS: Rocky ofrece su directorio y Debian lo monta.</p></div>
+<aside class="notes"><p>NFS y Samba en Debian como servidor, Rocky como cliente (acordado). La red interna es la del Laboratorio 17; ahí <code>rocky</code> y <code>debian</code> ya se resuelven por <code>/etc/hosts</code>.</p>
+</aside>
+</section>
+
+<section id="nfs_y_smb" data-state="no_footer"><h3>NFS y SMB</h3>
+<div class="slide-copy"><p>Hay dos protocolos muy usados para compartir archivos:</p></div>
+<table class="compact-table">
+<thead>
+<tr>
+<th></th>
+<th>NFS</th>
+<th>SMB (Samba)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Origen</td>
+<td>mundo Unix</td>
+<td>mundo Windows</td>
+</tr>
+<tr>
+<td>En Linux</td>
+<td><code>nfs-kernel-server</code></td>
+<td><code>samba</code></td>
+</tr>
+<tr>
+<td>Quién lo usa</td>
+<td>Linux con Linux</td>
+<td>Windows y Linux</td>
+</tr>
+<tr>
+<td>Puerto</td>
+<td>2049</td>
+<td>445</td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><p>Samba es el programa de Linux que habla SMB.</p></div>
+<div class="slide-copy"><p>Un cliente Windows entra a un recurso de Samba con <code>\\servidor\recurso</code>, sin instalar nada. En el curso lo probamos desde Linux.</p></div>
+<aside class="notes"><p>SMB nació en IBM y Microsoft lo convirtió en el protocolo de archivos de Windows; Samba es la implementación libre para Linux y Unix. Windows no se prueba en la práctica, por decisión del docente: alcanza con la línea de arriba, que es la sintaxis conocida de las rutas de red de Windows y no se probó acá. Con Samba se puede además hacer de servidor de dominio, que queda fuera de la clase.</p>
+</aside>
+</section>
+</section>
+
+<section>
+<section id="nfs" data-state="customevent"><h2>NFS</h2>
+
+</section>
+
+<section id="como_trabaja_nfs" data-state="no_footer"><h3>Cómo trabaja NFS</h3>
+<div class="slide-copy"><p>NFS (<em>Network File System</em>) hace que el cliente monte un directorio del servidor con el mismo <code>mount</code> de siempre. En el servidor, un servicio del kernel atiende los pedidos.</p></div>
+<div class="slide-copy"><p>La versión 4 usa un solo puerto, el TCP 2049:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo ss -tlnp | grep 2049
+LISTEN 0      4096         0.0.0.0:2049       0.0.0.0:*
+LISTEN 0      4096            [::]:2049          [::]:*</code></pre>
+<div class="slide-copy"><p>La versión 3 necesitaba además <code>rpcbind</code> (puerto 111) y <code>mountd</code>, que elegía puertos al azar. Con la 4 eso desaparece.</p></div>
+<aside class="notes"><p>la salida del <code>ss</code> está recortada: en el registro la línea de cada puerto lleva además los datos del proceso. El Debian de la prueba quedó con las versiones 3, 4, 4.1 y 4.2 habilitadas (<code>sudo cat /proc/fs/nfsd/versions</code> dio <code>+3 +4 +4.1 +4.2</code>), por eso en el registro también aparecen <code>rpcbind</code> en el 111 y <code>rpc.mountd</code> y <code>rpc.statd</code> en puertos altos. Para un cliente que habla v4 alcanza con el 2049. El cliente Rocky negoció la 4.2.</p>
+</aside>
+</section>
+
+<section id="instalar_el_servidor" data-state="no_footer"><h3>Instalar el servidor</h3>
+<div class="slide-copy"><p>En Debian:</p></div>
+<pre class="codigo_shadow clipboard"><code class="bash codigo-redondo" data-trim>sudo apt install nfs-kernel-server</code></pre>
+<div class="slide-copy"><p>El servicio se llama <code>nfs-server</code> y queda activo y habilitado:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ systemctl status nfs-server --no-pager
+     Loaded: loaded (/usr/lib/systemd/system/nfs-server.service; enabled; ...
+     Active: active (exited) since Thu 2026-11-19 10:33:08 -03; 4s ago</code></pre>
+<div class="slide-copy"><p><code>active (exited)</code> es lo normal: el trabajo lo hace el kernel, y el servicio solo lo prende.</p></div>
+<aside class="notes"><p>salida recortada del <code>systemctl status</code>: se dejaron las líneas <code>Loaded</code> y <code>Active</code>. El servicio de NFS en Debian 13 es <code>nfs-server</code> (versión 2.8.3 del paquete). El paquete crea un <code>/etc/exports</code> con solo comentarios. La OVA de Rocky no trae <code>nfs-utils</code>; se instala en el cliente al montar.</p>
+</aside>
+</section>
+
+<section id="el_archivo_etc_exports" data-state="no_footer"><h3>El archivo <code>/etc/exports</code></h3>
+<div class="slide-copy"><p>En el servidor, <code>/etc/exports</code> lista qué directorios se ofrecen y a quién. Una línea por directorio:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>directorio   cliente(opciones)</code></pre>
+<div class="slide-copy"><p>Creamos el directorio y lo ofrecemos solo a la IP de Rocky (Debian):</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>sudo mkdir -p /srv/nfs/compartido
+$ echo "/srv/nfs/compartido 192.168.50.20(rw,sync,no_subtree_check)" | \
+    sudo tee -a /etc/exports
+/srv/nfs/compartido 192.168.50.20(rw,sync,no_subtree_check)</code></pre>
+<div class="slide-copy"><p>Entre el cliente y el paréntesis no va ningún espacio. Conviene exportar a la IP del cliente y no a toda la red.</p></div>
+<aside class="notes"><p>el comentario del <code>/etc/exports</code> que deja Debian trae <code>no_subtree_check</code> en sus ejemplos; el laboratorio lo copia y no se profundiza. El espacio entre el cliente y el paréntesis no se probó acá: según <code>man exports</code>, cambia el sentido de la línea (aplica las opciones a todos); conviene decirlo de palabra.</p>
+</aside>
+</section>
+
+<section id="opciones_de_una_exportacion" data-state="no_footer"><h3>Opciones de una exportación</h3>
+<table class="compact-table">
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rw</code></td>
+<td>el cliente puede leer y escribir</td>
+</tr>
+<tr>
+<td><code>ro</code></td>
+<td>el cliente solo puede leer</td>
+</tr>
+<tr>
+<td><code>sync</code></td>
+<td>el servidor confirma cuando ya escribió en el disco</td>
+</tr>
+<tr>
+<td><code>root_squash</code></td>
+<td>root del cliente se trata como un usuario sin privilegios</td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><p><code>root_squash</code> está activa aunque no la escribas: root del cliente no es root en el servidor, y lo que crea queda a nombre de <code>nobody</code>.</p></div>
+<div class="slide-copy"><p>Con <code>ro</code>, el cliente monta igual y <code>mount</code> sigue mostrando <code>rw</code>. El error aparece al escribir: <code>Sistema de ficheros de sólo lectura</code>.</p></div>
+<aside class="notes"><p>probado: con la exportación en <code>ro</code>, <code>findmnt</code> en Rocky mostró <code>rw</code> y <code>touch</code> dio <code>Sistema de ficheros de sólo lectura</code>, también como root. Es el servidor el que rechaza, no el montaje del cliente. <code>sync</code> hace que el servidor conteste después de escribir en disco (el contrario, <code>async</code>, no se probó).</p>
+</aside>
+</section>
+
+<section id="aplicar_los_cambios_con_exportfs" data-state="no_footer"><h3>Aplicar los cambios con <code>exportfs</code></h3>
+<div class="slide-copy"><p>Cambiar <code>/etc/exports</code> no alcanza: hay que decirle al servidor que lo vuelva a leer. Se hace con <code>exportfs</code> (Debian):</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>sudo exportfs -ra
+$ sudo exportfs -v
+/srv/nfs/compartido
+        192.168.50.20(sync,...,sec=sys,rw,secure,root_squash,no_all_squash)</code></pre>
+<div class="slide-copy"><p><code>-r</code> vuelve a leer el archivo y <code>-a</code> aplica todas las líneas. <code>-v</code> muestra lo que hay en vigencia, con las opciones completas.</p></div>
+<aside class="notes"><p>la salida de <code>exportfs -v</code> está recortada en el medio: la línea real es <code>192.168.50.20(sync,wdelay,hide,no_subtree_check,sec=sys,rw,secure,root_squash,no_all_squash)</code>. Ahí se ve que <code>root_squash</code> figura sin haberla escrito. No hizo falta reiniciar el servicio.</p>
+</aside>
+</section>
+
+<section id="montar_desde_el_cliente" data-state="no_footer"><h3>Montar desde el cliente</h3>
+<div class="slide-copy"><p>En Rocky (la OVA no trae las herramientas de cliente de NFS):</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>sudo dnf install nfs-utils
+sudo mkdir -p /mnt/nfs
+sudo mount -t nfs debian:/srv/nfs/compartido /mnt/nfs
+$ findmnt -o TARGET,SOURCE,FSTYPE /mnt/nfs
+TARGET   SOURCE                     FSTYPE
+/mnt/nfs debian:/srv/nfs/compartido nfs4
+$ cat /mnt/nfs/prueba.txt
+archivo de prueba en debian</code></pre>
+<div class="slide-copy"><p>El origen es <code>servidor:directorio</code>. Para soltarlo, <code>sudo umount /mnt/nfs</code>, como en la <a href="clase12.html#/mount_y_umount">clase 12</a>.</p></div>
+<div class="slide-copy"><p>Si el servidor está caído, <code>mount</code> se queda esperando y no muestra ningún mensaje.</p></div>
+<aside class="notes"><p>en el servidor había un <code>prueba.txt</code> creado antes con <code>sudo tee</code>. El <code>mount</code> con el servidor caído esperó 27 segundos hasta que lo cortó el <code>timeout 30</code> de la prueba, sin escribir nada; con <code>-o vers=4.2</code> pasó lo mismo. No es un cuelgue del equipo: el comando sigue esperando. El tipo del montaje salió <code>nfs4</code> y la versión negociada fue la 4.2 (en <code>findmnt</code> sin <code>-o</code> y en <code>nfsstat -m</code>). El nombre <code>debian</code> lo resuelve <code>/etc/hosts</code>.</p>
+</aside>
+</section>
+
+<section id="quien_es_el_dueno" data-state="no_footer"><h3>¿Quién es el dueño?</h3>
+<div class="slide-copy"><p>NFS no manda nombres de usuario: manda el número de UID. El servidor lo traduce con su propio <code>/etc/passwd</code>, como vimos en la <a href="clase8.html#/numeros_y_nombres">clase 8</a>.</p></div>
+<div class="slide-copy"><p><code>usuario</code> de Rocky y <code>cristian</code> de Debian tienen el UID 1000, así que NFS los empareja sin que se note. Un archivo que crea <code>usuario</code> en Rocky aparece en Debian a nombre de <code>cristian</code>:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ ls -l /srv/nfs/compartido        (en Debian)
+-rw-r--r-- 1     1500     1500  0 nov 19 10:33 de-1500.txt
+-rw-r--r-- 1 cristian cristian 29 nov 19 10:33 de-usuario.txt</code></pre>
+<div class="slide-copy"><p>El <code>de-1500.txt</code> lo creó en Rocky <code>prueba1500</code>, un usuario con UID 1500. Debian no tiene ningún usuario 1500 y muestra el número.</p></div>
+<aside class="notes"><p>salida recortada: el registro lista también <code>prueba.txt</code> (de root) y otros archivos de las pruebas. En Rocky, el mismo <code>ls -l</code> mostró <code>prueba1500</code> en <code>de-1500.txt</code> y <code>usuario</code> en <code>de-usuario.txt</code>. <code>prueba1500</code> es un usuario de prueba creado en Rocky con <code>useradd -u 1500</code>; para escribir hubo que abrir el directorio del servidor con <code>chmod 777</code>. Con un usuario 1600 creado solo en Debian, pasó lo contrario: en Rocky se ve el número <code>1600</code>. En el laboratorio no hace falta crear usuarios: alcanza con explicar la idea. Si sale el tema de seguridad: NFS cree el UID que le manda el cliente, sin contraseña (<code>sec=sys</code>), así que quien administra un cliente puede hacerse pasar por otro usuario. Por eso se usa entre equipos de confianza; lo que lo resuelve es Kerberos, fuera del curso.</p>
+</aside>
+</section>
+
+<section id="montaje_permanente" data-state="no_footer"><h3>Montaje permanente</h3>
+<div class="slide-copy"><p>Para que el montaje esté al arrancar, va en <code>/etc/fstab</code>, como en la <a href="clase12.html#/etc_fstab">clase 12</a>. En Rocky:</p></div>
+<pre class="codigo_shadow clipboard"><code class="text codigo-redondo" data-trim>debian:/srv/nfs/compartido /mnt/nfs nfs defaults,_netdev 0 0</code></pre>
+<div class="slide-copy"><p><code>_netdev</code> le avisa a systemd que es un montaje de red y que tiene que esperar a que haya red.</p></div>
+<div class="slide-copy"><p>Se prueba antes de reiniciar con <code>sudo mount -a</code>, como en <a href="clase12.html#/probar_antes_de_reiniciar">probar antes de reiniciar</a>.</p></div>
+<div class="slide-copy"><p>Existe <code>autofs</code>, que monta el directorio recién cuando alguien lo usa y lo suelta después. Hoy solo lo nombramos.</p></div>
+<aside class="notes"><p>probado con <code>defaults,_netdev,nofail</code>: <code>mount -a</code> montó y, tras reiniciar Rocky, el montaje estaba hecho (<code>mnt-nfs.mount</code> en <code>active (mounted)</code>). Con el servidor caído y <code>nofail</code>, Rocky arrancó igual, pero la unidad <code>mnt-nfs.mount</code> esperó 90 segundos, falló por tiempo y dejó el sistema en <code>degraded</code>. La diapositiva muestra <code>_netdev</code> sin <code>nofail</code>, como se acordó; ese caso (arrancar sin <code>nofail</code> con el servidor caído) NO se probó. Si preguntan, ver el apunte docente. <code>autofs</code> solo nombrado, sin configuración.</p>
+</aside>
+</section>
+
+<section id="consultas" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Qué es NFS y por qué la versión 4 usa solo el 2049</li>
+<li><code>/etc/exports</code>, sus opciones y <code>exportfs -ra</code></li>
+<li>Montar con <code>mount -t nfs</code></li>
+<li>El dueño sale del número de UID</li>
+<li>Montaje permanente con <code>_netdev</code></li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="samba" data-state="customevent"><h2>Samba</h2>
+
+</section>
+
+<section id="samba_y_el_protocolo_smb" data-state="no_footer"><h3>Samba y el protocolo SMB</h3>
+<div class="slide-copy"><p>Samba es el programa que hace que un equipo Linux hable SMB, el protocolo de Windows para compartir archivos. Por eso sirve cuando entre los clientes hay Windows. También sirve entre Linux.</p></div>
+<div class="slide-copy"><p>Samba tiene dos servicios:</p></div>
+<div class="slide-copy"><ul>
+<li><code>smbd</code>: comparte los archivos. Usa los puertos TCP 445 y 139.</li>
+<li><code>nmbd</code>: anuncia el nombre del equipo en la red. Usa los puertos UDP 137 y 138.</li>
+</ul></div>
+<div class="slide-copy"><p>A diferencia de NFS, el acceso se hace con un usuario y una contraseña.</p></div>
+<div class="slide-copy"><p>¿Y CIFS? Es el nombre que le dio Microsoft a una versión vieja de SMB, la 1, en los años noventa. El nombre quedó en Linux: el cliente del kernel se llama <code>cifs</code>, el paquete es <code>cifs-utils</code> y se monta con <code>mount -t cifs</code>. Pero hoy ese cliente habla SMB 3. CIFS y SMB son el mismo protocolo en distintas versiones.</p></div>
+<aside class="notes"><p>probado: con <code>samba</code> instalado en Debian, <code>smbd</code> escuchó en el 139 y el 445 y <code>nmbd</code> en el 137 y 138 (UDP, por interfaz). Los dos servicios quedaron activos y habilitados. El paquete trae también <code>winbind</code> y <code>samba-ad-dc</code>, que no se usan. SMB1 está desactivado en esta versión: en el registro, un <code>mount</code> con <code>vers=1.0</code> dio <code>mount error(95): Operation not supported</code>. El <code>mount -t cifs</code> de la prueba negoció <code>vers=3.1.1</code> (se ve en <code>findmnt</code>). En kernels recientes también existe <code>mount -t smb3</code>; no se probó.</p>
+</aside>
+</section>
+
+<section id="instalar_samba" data-state="no_footer"><h3>Instalar Samba</h3>
+<div class="slide-copy"><p>En Debian:</p></div>
+<pre class="codigo_shadow clipboard"><code class="bash codigo-redondo" data-trim>sudo apt install samba</code></pre>
+<div class="slide-copy"><p>El paquete instala los servicios y los deja corriendo. Todavía no comparte nada: eso se define en <code>/etc/samba/smb.conf</code>.</p></div>
+<div class="slide-copy"><p>En Rocky, que va a ser el cliente, se instalan dos paquetes más adelante: <code>samba-client</code> y <code>cifs-utils</code>.</p></div>
+<aside class="notes"><p>el paquete de Debian 13 es Samba 4.22.11. La prueba instaló además <code>smbclient</code> para probar en el propio servidor (<code>smbclient -L localhost -N</code>); el laboratorio no lo necesita. El <code>smb.conf</code> que deja Debian trae secciones <code>[homes]</code>, <code>[printers]</code> y <code>[print$]</code> de ejemplo. Por <code>[homes]</code>, la lista de recursos muestra también un recurso con el nombre del usuario.</p>
+</aside>
+</section>
+
+<section id="un_recurso_en_smb_conf" data-state="no_footer"><h3>Un recurso en <code>smb.conf</code></h3>
+<div class="slide-copy"><p><code>/etc/samba/smb.conf</code> tiene una sección <code>[global]</code> y un bloque por cada recurso compartido. El nombre entre corchetes es el nombre con el que se ofrece.</p></div>
+<div class="slide-copy"><p>Creamos el directorio (Debian):</p></div>
+<pre class="codigo_shadow clipboard"><code class="bash codigo-redondo" data-trim>sudo mkdir -p /srv/samba/compartido
+sudo chown cristian:cristian /srv/samba/compartido</code></pre>
+<div class="slide-copy"><p>Y agregamos al final de <code>smb.conf</code>:</p></div>
+<pre class="codigo_shadow clipboard"><code class="text codigo-redondo" data-trim>[compartido]
+   path = /srv/samba/compartido
+   read only = no
+   valid users = cristian</code></pre>
+<div class="slide-copy"><ul>
+<li><code>path</code>: el directorio que se ofrece.</li>
+<li><code>read only = no</code>: se puede escribir.</li>
+<li><code>valid users</code>: quién puede entrar.</li>
+</ul></div>
+<div class="slide-copy"><p>Para que Samba lo tome: <code>sudo systemctl reload smbd</code>.</p></div>
+<aside class="notes"><p>en la prueba el bloque se agregó con <code>printf ... | sudo tee -a /etc/samba/smb.conf</code>; en el laboratorio se puede usar un editor. El <code>reload</code> alcanzó para que apareciera el recurso nuevo, sin reiniciar. Sin <code>read only = no</code>, el recurso queda de solo lectura (se probó el efecto, en Permisos). Salvo la contraseña, esta es la configuración mínima: nada de <code>create mask</code> ni de grupos.</p>
+</aside>
+</section>
+
+<section id="usuarios_de_samba" data-state="no_footer"><h3>Usuarios de Samba</h3>
+<div class="slide-copy"><p>Samba lleva su propia lista de usuarios y contraseñas, aparte de <code>/etc/shadow</code>. El usuario tiene que existir primero en Linux, y después se lo agrega a Samba (Debian):</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>sudo smbpasswd -a cristian
+$ sudo pdbedit -L
+cristian:1000:cristian</code></pre>
+<div class="slide-copy"><p><code>smbpasswd</code> pide la contraseña de Samba, que puede ser distinta de la del sistema.</p></div>
+<div class="slide-copy"><p>Sin este paso, entrar da error aunque la contraseña sea la del sistema:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>tree connect failed: NT_STATUS_ACCESS_DENIED</code></pre>
+<aside class="notes"><p><code>pdbedit -L</code> lista los usuarios de Samba; con la base vacía no mostró nada y el acceso con <code>cristian</code> dio ese <code>NT_STATUS_ACCESS_DENIED</code>. En el registro, <code>smbpasswd</code> se corrió con <code>-s</code> y la contraseña por entrada estándar (<code>Added user cristian.</code>); acá el comando se muestra interactivo y su salida no se probó así. La contraseña de prueba no va en las diapositivas.</p>
+</aside>
+</section>
+
+<section id="revisar_la_configuracion_con_testparm" data-state="no_footer"><h3>Revisar la configuración con <code>testparm</code></h3>
+<div class="slide-copy"><p><code>testparm</code> lee <code>smb.conf</code> y avisa si tiene errores. También muestra cómo lo interpretó Samba. Conviene correrlo antes de cada <code>reload</code>:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ testparm -s
+Load smb config files from /etc/samba/smb.conf
+Loaded services file OK.
+...
+[compartido]
+	path = /srv/samba/compartido
+	read only = No
+	valid users = cristian</code></pre>
+<div class="slide-copy"><p>Si hay un error de escritura, lo marca en el momento.</p></div>
+<aside class="notes"><p>salida recortada y compuesta: las dos primeras líneas son del primer <code>testparm -s</code> (antes de agregar el recurso) y el bloque <code>[compartido]</code> es del final de la salida con el recurso ya agregado. El resto son los parámetros globales y los bloques <code>[homes]</code>, <code>[printers]</code> y <code>[print$]</code>. <code>testparm -s</code> no muestra los valores que son el de fábrica: en la prueba con <code>read only = yes</code> el bloque <code>[compartido]</code> no listó la línea. «Si hay un error, lo marca» es el comportamiento documentado; no se provocó un error de sintaxis en la prueba.</p>
+</aside>
+</section>
+
+<section id="acceder_desde_linux_smbclient" data-state="no_footer"><h3>Acceder desde Linux: <code>smbclient</code></h3>
+<div class="slide-copy"><p>En Rocky se instalan las herramientas de cliente:</p></div>
+<pre class="codigo_shadow clipboard"><code class="bash codigo-redondo" data-trim>sudo dnf install samba-client cifs-utils</code></pre>
+<div class="slide-copy"><p><code>smbclient</code> funciona como un cliente de FTP: lista los recursos y copia archivos.</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ smbclient -L //debian -U cristian
+	Sharename       Type      Comment
+	---------       ----      -------
+	print$          Disk      Printer Drivers
+	compartido      Disk      
+	IPC$            IPC       IPC Service (Samba 4.22.11-Debian-4.22.11+dfsg-0+deb13u1)
+	cristian        Disk      Home Directories
+SMB1 disabled -- no workgroup available</code></pre>
+<div class="slide-copy"><p>Con <code>-L</code> se listan los recursos; el nuestro es <code>compartido</code>.</p></div>
+<aside class="notes"><p><code>smbclient</code> pide la contraseña; en el registro se pasó con <code>-U cristian%contraseña</code> y no sale en las diapositivas. El recurso <code>cristian</code> aparece por el bloque <code>[homes]</code> del <code>smb.conf</code> de Debian. El mensaje de <code>SMB1 disabled</code> es normal: SMB1 está apagado. La OVA de Rocky no trae <code>samba-client</code> ni <code>cifs-utils</code>; la instalación trajo cinco paquetes nuevos y actualizó tres bibliotecas.</p>
+</aside>
+</section>
+
+<section id="copiar_con_smbclient" data-state="no_footer"><h3>Copiar con <code>smbclient</code></h3>
+<div class="slide-copy"><p>El mismo comando entra a un recurso y acepta órdenes con <code>-c</code>:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ smbclient //debian/compartido -U cristian \
+    -c 'ls; put /etc/hostname desde-rocky.txt; ls'
+putting file /etc/hostname as \desde-rocky.txt (0,2 kB/s) ...
+...
+  desde-rocky.txt                     A        1  Thu Nov 19 10:41:56 2026
+  hola-debian.txt                     N       18  Thu Nov 19 10:41:41 2026</code></pre>
+<div class="slide-copy"><p>El archivo quedó en el servidor. <code>put</code> sube y <code>get</code> baja. Las dos órdenes <code>ls</code> muestran el directorio antes y después.</p></div>
+<aside class="notes"><p>salida recortada: se quitaron las líneas <code>.</code> y <code>..</code>, el primer <code>ls</code> (que solo mostraba <code>hola-debian.txt</code>) y las líneas de bloques libres. La línea de <code>putting file</code> quedó cortada al final. El archivo <code>desde-rocky.txt</code> salió con <code>x</code> para el dueño en el servidor (<code>-rwxr--r--</code>), efecto de <code>map archive</code>, que viene de fábrica en Samba (ver el apunte). No se probó <code>get</code>.</p>
+</aside>
+</section>
+
+<section id="acceder_desde_linux_mount_t_cifs" data-state="no_footer"><h3>Acceder desde Linux: <code>mount -t cifs</code></h3>
+<div class="slide-copy"><p><code>mount -t cifs</code> monta el recurso como una carpeta más, igual que NFS. En Rocky:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>sudo mkdir -p /mnt/samba
+sudo mount -t cifs //debian/compartido /mnt/samba \
+    -o username=cristian,uid=usuario,gid=usuario
+$ ls -l /mnt/samba
+-rwxr-xr-x. 1 usuario usuario  1 nov 19 10:41 desde-rocky.txt
+-rwxr-xr-x. 1 usuario usuario 18 nov 19 10:41 hola-debian.txt</code></pre>
+<div class="slide-copy"><p>El comando pide la contraseña de Samba.</p></div>
+<div class="slide-copy"><p><code>uid=</code> y <code>gid=</code> hacen que el cliente muestre los archivos como de <code>usuario</code>. Sin ellos, todo aparece de root y <code>usuario</code> no puede escribir.</p></div>
+<aside class="notes"><p>salida recortada del <code>ls -l</code>; el registro tiene tres archivos más. En la prueba el <code>mount</code> llevó <code>password=...</code> en vez de pedirla; sin <code>password=</code> pide la contraseña según <code>man mount.cifs</code>, pero no se probó. Probado sin <code>uid=</code> ni <code>gid=</code>: todo de root, <code>usuario</code> recibió <code>Permiso denegado</code> al crear un archivo, y root pudo. Con <code>uid=</code> y <code>gid=</code>, <code>usuario</code> escribió. Esas dos opciones solo cambian cómo lo ve el cliente: en el servidor los archivos quedan a nombre del usuario de Samba (<code>cristian</code>). Ver el apunte.</p>
+</aside>
+</section>
+
+<section id="montaje_permanente_con_archivo_de_credenciales" data-state="no_footer"><h3>Montaje permanente con archivo de credenciales</h3>
+<div class="slide-copy"><p>En <code>/etc/fstab</code>, que cualquiera puede leer, no conviene dejar la contraseña. Se guarda en un archivo aparte, que solo lee root (Rocky):</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>sudo nano /root/.smb-compartido
+username=cristian
+password=la-contraseña-de-samba
+$ sudo chmod 600 /root/.smb-compartido
+$ sudo ls -l /root/.smb-compartido
+-rw-------. 1 root root 37 nov 19 10:42 /root/.smb-compartido</code></pre>
+<div class="slide-copy"><p>Y la línea de <code>/etc/fstab</code>, que va entera en una sola línea:</p></div>
+<pre class="codigo_shadow clipboard"><code class="text codigo-redondo" data-trim>//debian/compartido /mnt/samba cifs credentials=/root/.smb-compartido,uid=usuario,gid=usuario,_netdev 0 0</code></pre>
+<aside class="notes"><p>las dos líneas del archivo van dentro del editor, no son comandos. El <code>37</code> del <code>ls -l</code> es el tamaño del archivo de la prueba y cambia con la contraseña. En el registro la línea de <code>fstab</code> llevaba además <code>nofail</code>; con ella Rocky montó el recurso al reiniciar. Sin <code>nofail</code> y con el servidor de Samba funcionando no se esperan problemas, pero no se probó. Como en NFS, la diapositiva muestra <code>_netdev</code> sin <code>nofail</code>. La línea de <code>fstab</code> es larga: en el HTML conviene dividir el bloque.</p>
+</aside>
+</section>
+
+<section id="consultas_2" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Qué es Samba y qué hacen <code>smbd</code> y <code>nmbd</code></li>
+<li>Un recurso en <code>smb.conf</code></li>
+<li>Usuarios de Samba con <code>smbpasswd</code></li>
+<li><code>testparm</code></li>
+<li><code>smbclient</code> y <code>mount -t cifs</code></li>
+<li>El archivo de credenciales</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="otras_formas_de_compartir" data-state="customevent"><h2>Otras formas de compartir</h2>
+
+</section>
+
+<section id="montar_un_directorio_por_ssh_sshfs" data-state="no_footer"><h3>Montar un directorio por SSH (SSHFS)</h3>
+<div class="slide-copy"><p>SSHFS monta un directorio de otro equipo usando solo SSH. No hay que instalar ni configurar un servidor nuevo: alcanza con que el otro equipo ya acepte SSH. Es la misma idea que abrir <code>sftp://</code> en el explorador de archivos de la <a href="clase18.html#/sftp_desde_el_explorador_de_archivos">clase 18</a>, pero montada en una carpeta.</p></div>
+<div class="slide-copy"><p>Esta vez al revés: el servidor es Rocky y el cliente es Debian. En Debian, con la clave ya copiada a Rocky como en la <a href="clase18.html#/copiar_la_clave_al_servidor">clase 18</a>:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>sudo apt install sshfs
+mkdir ~/remoto
+sshfs usuario@rocky:/home/usuario ~/remoto
+$ ls -l ~/remoto
+-rw-r--r-- 1 cristian cristian   17 nov 19 10:44 de-rocky.txt
+-rw-r--r-- 1 cristian cristian 4674 nov 19 10:32 red-interna.sh
+fusermount -u ~/remoto</code></pre>
+<div class="slide-copy"><p>En Rocky no se instala nada: atiende <code>sftp-server</code>, que ya trae SSH.</p></div>
+<aside class="notes"><p>salida recortada del <code>ls -l</code>. El primer <code>ssh usuario@rocky</code> pregunta por la huella del equipo (se aceptó con <code>StrictHostKeyChecking=accept-new</code> en la prueba). En el registro la clave pública de Debian se pasó a Rocky desde el anfitrión; <code>ssh-copy-id</code> no se probó. En Debian 13, <code>fusermount</code> es un enlace a <code>fusermount3</code>, y desmontar anduvo con <code>fusermount -u</code>, con <code>fusermount3 -u</code> y con <code>umount</code>, sin <code>sudo</code>. Para que Rocky actúe de servidor no hubo que tocar nada: durante el montaje se vio el proceso <code>/usr/libexec/openssh/sftp-server</code>. El montaje permanente de SSHFS queda solo nombrado: pide más pasos (<code>user_allow_other</code> en <code>/etc/fuse.conf</code>, la huella en el <code>known_hosts</code> de root y una unidad <code>automount</code>). En Rocky, <code>fuse-sshfs</code> no está sin EPEL.</p>
+</aside>
+</section>
+
+<section id="cuando_conviene_sshfs" data-state="no_footer"><h3>¿Cuándo conviene SSHFS?</h3>
+<div class="slide-copy"><p>Conviene cuando:</p></div>
+<div class="slide-copy"><ul>
+<li>El otro equipo ya acepta SSH.</li>
+<li>Es un acceso ocasional, de un usuario.</li>
+<li>No querés instalar ni abrir nada en el servidor.</li>
+</ul></div>
+<div class="slide-copy"><p>No conviene como forma de compartir con muchos equipos o con Windows: para eso, NFS o Samba.</p></div>
+<div class="slide-copy"><p>Los permisos son los del usuario remoto. Con <code>usuario</code>, el <code>/etc</code> de Rocky se lee pero no se escribe:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>sshfs usuario@rocky:/etc ~/remoto
+$ cat ~/remoto/shadow
+cat: /home/cristian/remoto/shadow: Permiso denegado</code></pre>
+<aside class="notes"><p>el ejemplo es de un montaje de <code>usuario@rocky:/etc</code>: <code>hosts</code> se leyó, escribir en <code>hosts</code> dio <code>Permiso denegado</code> y <code>shadow</code> también. Con <code>usuario@rocky:/home</code> se vio que el directorio de otro usuario (<code>otroremoto</code>, con UID 1700) figuraba pero no se podía abrir. Sin montaje permanente ni rendimiento comparado: no se midió nada, y «ocasional» es criterio, no una medición.</p>
+</aside>
+</section>
+
+<section id="iscsi_compartir_un_disco" data-state="no_footer"><h3>iSCSI: compartir un disco</h3>
+<div class="slide-copy"><p>NFS y Samba comparten archivos: el servidor maneja el sistema de archivos. iSCSI comparte un disco entero, por la red.</p></div>
+<div class="slide-copy"><ul>
+<li>El servidor (<em>target</em>) ofrece un disco.</li>
+<li>El cliente (<em>initiator</em>) lo ve como un <code>/dev/sdX</code> más: lo particiona, lo <a href="clase12.html#/mkfs">formatea</a> y lo monta.</li>
+</ul></div>
+<div class="slide-copy"><p>Como el sistema de archivos lo maneja el cliente, dos clientes no pueden montar el mismo disco a la vez sin romper los datos. Se usa en almacenamiento de servidores y de virtualización.</p></div>
+<div class="slide-copy"><p>Hoy solo lo nombramos.</p></div>
+<aside class="notes"><p>texto base del anexo de la clase 13, sección «iSCSI». Sin práctica ni configuración. Es la primera diapositiva que se saca si la clase queda larga. «Se usa en virtualización y almacenamiento» es dato de contexto, sin probar.</p>
+</aside>
+</section>
+
+<section id="consultas_3" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>SSHFS: montar por SSH, sin servidor nuevo</li>
+<li>Cuándo conviene SSHFS</li>
+<li>Archivos o disco: NFS y Samba frente a iSCSI</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="permisos" data-state="customevent"><h2>Permisos</h2>
+
+</section>
+
+<section id="dos_capas" data-state="no_footer"><h3>Dos capas</h3>
+<div class="slide-copy"><p>Para escribir en un recurso compartido hay que pasar dos controles:</p></div>
+<div class="slide-copy"><ul>
+<li>El recurso compartido: <code>rw</code> o <code>ro</code> en NFS, <code>read only</code> en Samba.</li>
+<li>El sistema de archivos del servidor: los permisos del directorio, como en la <a href="clase9.html#/permisos_en_un_directorio">clase 9</a>.</li>
+</ul></div>
+<div class="slide-copy"><p>Gana el más restrictivo. Con Samba:</p></div>
+<table class="compact-table">
+<thead>
+<tr>
+<th><code>read only</code></th>
+<th>Dueño del directorio en el servidor</th>
+<th>Resultado en el cliente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no</code></td>
+<td>root, permisos 755</td>
+<td><code>Permiso denegado</code></td>
+</tr>
+<tr>
+<td><code>yes</code></td>
+<td><code>cristian</code></td>
+<td><code>Permiso denegado</code></td>
+</tr>
+<tr>
+<td><code>no</code></td>
+<td><code>cristian</code></td>
+<td>escribe</td>
+</tr>
+</tbody>
+</table>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ touch /mnt/nfs/de-usuario.txt
+touch: no se puede efectuar `touch' sobre '/mnt/nfs/de-usuario.txt': Permiso denegado</code></pre>
+<div class="slide-copy"><p>Lo mismo pasa con NFS en <code>rw</code> y el directorio de root: hasta que no se hace <code>chown</code> en el servidor, <code>usuario</code> no puede escribir.</p></div>
+<aside class="notes"><p>la tabla sale de la prueba con Samba y <code>uid=usuario,gid=usuario</code>: con <code>read only = no</code> y el directorio de root, escribir dio <code>Permiso denegado</code> (por <code>smbclient</code>, <code>NT_STATUS_ACCESS_DENIED</code>); con el directorio de <code>cristian</code> y <code>read only = yes</code>, también. El ejemplo de <code>touch</code> es de NFS (Rocky, exportación en <code>rw</code>, directorio de root): tras <code>chown cristian /srv/nfs/compartido</code> en Debian, <code>usuario</code> pudo escribir. El <code>touch</code> corrido como root en el montaje de Samba también dio <code>Permiso denegado</code>. La línea de error es larga y puede desbordar el marco: revisar al pasar al HTML.</p>
+</aside>
+</section>
+
+<section id="consultas_4" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p><ul>
+<li>Dos capas: el recurso compartido y los permisos del directorio</li>
+<li>Gana la más restrictiva</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<section id="cierre" data-state="customevent"><h2>Cierre</h2>
+
+</section>
+
+<section id="nfs_samba_o_sshfs" data-state="no_footer"><h3>¿NFS, Samba o SSHFS?</h3>
+<table class="compact-table">
+<thead>
+<tr>
+<th></th>
+<th>NFS</th>
+<th>Samba</th>
+<th>SSHFS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sirve para</td>
+<td>Linux con Linux</td>
+<td>Windows y Linux</td>
+<td>acceso ocasional por SSH</td>
+</tr>
+<tr>
+<td>Se instala</td>
+<td>servidor: <code>nfs-kernel-server</code>; cliente: <code>nfs-utils</code></td>
+<td>servidor: <code>samba</code>; cliente: <code>samba-client</code> y <code>cifs-utils</code></td>
+<td>cliente: <code>sshfs</code>; en el servidor nada</td>
+</tr>
+<tr>
+<td>Dueño de los archivos</td>
+<td>el UID del cliente</td>
+<td>el usuario de Samba</td>
+<td>el usuario SSH</td>
+</tr>
+<tr>
+<td>Puerto</td>
+<td>2049</td>
+<td>445</td>
+<td>22</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes"><p>los nombres de paquetes son los de Debian 13 en el servidor y los de Rocky 9.8 en el cliente, salvo <code>sshfs</code> (Debian). El puerto de SSHFS es el de SSH, que ya vimos en la clase 18. Samba también usa el 139; el 445 es el de SMB moderno.</p>
+</aside>
+</section>
+
+<section id="resumen" data-state="no_footer"><h3>Resumen</h3>
+<div class="slide-copy"><ul>
+<li>Compartir en red hace aparecer un directorio de un equipo en otro. El servidor lo ofrece y el cliente lo monta con <code>mount</code>.</li>
+<li>NFS: <code>/etc/exports</code>, <code>exportfs -ra</code> y <code>mount -t nfs</code>, con la versión 4 en el puerto 2049. El dueño sale del UID.</li>
+<li>Samba: un recurso en <code>smb.conf</code>, un usuario con <code>smbpasswd</code>, <code>testparm</code> y <code>mount -t cifs</code> o <code>smbclient</code>.</li>
+<li>SSHFS monta por SSH, sin instalar nada en el servidor. iSCSI comparte un disco y no archivos.</li>
+<li>Hay dos capas de permisos, la del recurso y la del directorio, y gana la más restrictiva.</li>
+<li>Conviene exportar a la IP del cliente. <code>root_squash</code> viene activa: root del cliente no es root en el servidor.</li>
+</ul></div>
+</section>
+</section>
+
+<section>
+<!-- SECCIÓN LABS/PRÁCTICA -->
+
+<section id="labs" data-state="hide_footer" data-transition="slide" data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain"><h2>Actividades prácticas y laboratorios</h2></section>
+
+<section id="labs_clase" data-state="no_footer"><h3>Actividad práctica: Laboratorios 20.1 y 20.2</h3>
+<div class="slide-copy"><p>Los dos laboratorios arman la red interna entre las dos VM, con Debian como servidor y Rocky como cliente:</p></div>
+<div class="slide-copy"><ul>
+<li>Laboratorio 20.1, NFS: exportar un directorio a la IP de Rocky, montarlo, escribir y ver qué pasa con un archivo de root. Al final, SSHFS al revés: Rocky ofrece su directorio y Debian lo monta.</li>
+<li>Laboratorio 20.2, Samba: un recurso en <code>smb.conf</code>, un usuario de Samba y el acceso desde Rocky con <code>smbclient</code> y <code>mount -t cifs</code>.</li>
+</ul></div>
+<div class="slide-copy"><p>Sin montaje permanente en la práctica: queda en la teoría.</p></div>
+<div class="slide-copy"><p><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab20/lab20.1.md" target="_blank" rel="noopener noreferrer">Laboratorio 20.1: NFS y SSHFS</a></p></div>
+<div class="slide-copy"><p><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab20/lab20.2.md" target="_blank" rel="noopener noreferrer">Laboratorio 20.2: Samba</a></p></div>
+<aside class="notes"><p>los laboratorios están escritos y probados en las VM el 2026-11-20 (validación); los enlaces funcionan cuando se haga el push de <code>linux410-labs</code>. Cada laboratorio se puede hacer sin el otro: solo suponen la Debian con SSH del Laboratorio 3 y la OVA de Rocky, y arman la red interna a mano, como el Laboratorio 18. En la OVA de Rocky hay que instalar <code>nfs-utils</code>, <code>samba-client</code> y <code>cifs-utils</code>. Las numeraciones 20.1 y 20.2 siguen la de los laboratorios, que va una atrás de la de las clases.</p>
+</aside>
+</section>
+
+<section id="referencias" data-state="no_footer"><h3>Referencias</h3>
+<div class="slide-copy"><ul>
+<li>Ayuda local: <code>man exports</code>, <code>man nfs</code>, <code>man smb.conf</code>, <code>man mount.cifs</code>, <code>man sshfs</code>.</li>
+<li>Samba: <a href="https://wiki.samba.org/" target="_blank" rel="noopener noreferrer">wiki del proyecto</a>.</li>
+<li>Debian: <a href="https://wiki.debian.org/NFS" target="_blank" rel="noopener noreferrer">wiki sobre NFS</a> y <a href="https://wiki.debian.org/Samba" target="_blank" rel="noopener noreferrer">wiki sobre Samba</a>.</li>
+</ul></div>
+<aside class="notes"><p>las tres URL respondieron 200 el 2026-11-19. En la prueba los manuales estaban instalados con los paquetes; <code>man nfs</code> y <code>man mount.cifs</code> dependen de <code>nfs-common</code>/<code>nfs-utils</code> y <code>cifs-utils</code>. Si algún enlace falla, queda el nombre de la página man.</p>
+</aside>
+</section>
+</section>
+
+            <section id="fin" data-state="hide_footer" data-transition="slide"
+                data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain">
+                <a href="index.html"><img src="img/logos/idep_logo.png" width="40%" height="40%" alt="Volver al índice del curso"></a>
+            </section>
+
+        </div>
+    </div>
+
+    <footer>
+        <div id="logos-footer" class="footer">
+            <span class="element"><img src="img/logos/cfl_logo.png" class="foot-image" alt="CFL 410"></span>
+            <span class="element"><img src="img/logos/IDEPInformaticaLogo.png" class="foot-image-idep-info" alt="IDEP Informática"></span>
+            <span class="element"><img src="img/logos/ate_logo.svg" class="foot-image" alt="ATE"></span>
+        </div>
+
+        <script>
+            window.addEventListener("load", function () {
+                var revealDiv = document.querySelector("body div.reveal");
+                var footer = document.getElementById("logos-footer");
+                revealDiv.appendChild(footer);
+            });
+        </script>
+    </footer>
+
+    <script src="dist/reveal.js"></script>
+    <script src="dist/plugin/notes.js"></script>
+    <script src="dist/plugin/markdown.js"></script>
+    <script src="dist/plugin/highlight.js"></script>
+    <script src="dist/plugin/zoom.js"></script>
+    <script src="dist/plugin/search.js"></script>
+    <script src="plugin/copycode/copycode.js"></script>
+    <script src="js/clipboard.js"></script>
+
+    <script src="https://multiplex.up.railway.app/socket.io/socket.io.js"></script>
+
+    <script>
+        Reveal.on('customevent', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.display = "table";
+            element.style.opacity = "40%";
+        });
+
+        Reveal.on('hide_footer', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.display = "table";
+            element.style.opacity = "0%";
+        });
+
+        Reveal.on('no_footer', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.opacity = "15%";
+        });
+
+        Reveal.initialize({
+            hash: true,
+
+            copycode: {
+                button: "hover",
+                display: "icons",
+                text: {
+                    copy: "Copiar",
+                    copied: "¡Copiado!"
+                },
+                plaintextonly: true,
+                timeout: 1000,
+                style: {
+                    copybg: "gray",
+                    copiedbg: "green",
+                    copycolor: "black",
+                    copiedcolor: "white",
+                    copyborder: "",
+                    copiedborder: "",
+                    scale: 1,
+                    offset: 0,
+                    radius: 0.2
+                },
+                tooltip: true,
+                iconsvg: {
+                    copy: '',
+                    copied: ''
+                },
+                cssautoload: true,
+                csspath: "",
+                clipboardjspath: ""
+            },
+
+            multiplex: {
+                 secret: null,
+                 id: '8b1d92493d0c9afc5781252bb1e76a52d4f4145c49dbfd1ac71243f50b311a6e',
+                 url: 'https://multiplex.up.railway.app'
+            },
+
+            plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealZoom, RevealSearch, CopyCode]
+        });
+
+        (function () {
+            const toggle = document.getElementById('themeToggle');
+            const iconSun = document.getElementById('iconSun');
+            const iconMoon = document.getElementById('iconMoon');
+            const html = document.documentElement;
+            const lightGradient = 'radial-gradient(#ffffff, #dcffdc)';
+            const darkGradient = 'radial-gradient(#1a1a2e, #16213e)';
+
+            function setTheme(isDark) {
+                if (isDark) {
+                    html.classList.add('dark-theme');
+                    iconSun.classList.remove('visible');
+                    iconSun.classList.add('hidden');
+                    iconMoon.classList.remove('hidden');
+                    iconMoon.classList.add('visible');
+                } else {
+                    html.classList.remove('dark-theme');
+                    iconSun.classList.remove('hidden');
+                    iconSun.classList.add('visible');
+                    iconMoon.classList.remove('visible');
+                    iconMoon.classList.add('hidden');
+                }
+
+                document.querySelectorAll('.reveal .slides section[data-background-gradient]').forEach(function (section) {
+                    section.setAttribute('data-background-gradient', isDark ? darkGradient : lightGradient);
+                });
+
+                if (typeof Reveal !== 'undefined' && typeof Reveal.sync === 'function' && typeof Reveal.isReady === 'function' && Reveal.isReady()) {
+                    Reveal.sync();
+                }
+
+                localStorage.setItem('reveal-theme', isDark ? 'dark' : 'light');
+            }
+
+            var saved = localStorage.getItem('reveal-theme');
+            if (saved === 'dark') {
+                setTheme(true);
+            }
+
+            toggle.addEventListener('click', function () {
+                var isDark = !html.classList.contains('dark-theme');
+                setTheme(isDark);
+            });
+        })();
+    </script>
+
+    <script src="https://multiplex.up.railway.app/client.js"></script>
+</body>
+
+</html>
