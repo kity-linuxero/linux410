@@ -1,0 +1,44 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 500' width='900' height='500' font-family='Segoe UI, Helvetica, Arial, sans-serif'>
+<title>Las reglas se leen en orden</title>
+<defs><marker id='mmuted' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#adb5bd'/></marker><marker id='mblue' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#74c0fc'/></marker><marker id='morange' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#ff922b'/></marker><marker id='mgreen' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#69db7c'/></marker><marker id='mred' viewBox='0 0 10 10' refX='9' refY='5' markerUnits='userSpaceOnUse' markerWidth='14' markerHeight='14' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#ff6b6b'/></marker></defs>
+<rect x='1' y='1' width='898' height='498' rx='18' fill='#1e2133' stroke='#3b3f58' stroke-width='2'/>
+<rect x='20' y='20' width='200' height='62' rx='10' fill='#1c4a75' stroke='#74c0fc' stroke-width='2'/>
+<text x='120' y='47' text-anchor='middle' font-size='20' font-weight='700' fill='#e9ecef'>Paquete A</text>
+<text x='120' y='70' text-anchor='middle' font-size='16' font-weight='400' fill='#e9ecef'>tcp al puerto 80</text>
+<rect x='20' y='96' width='200' height='62' rx='10' fill='#6b3a12' stroke='#ff922b' stroke-width='2'/>
+<text x='120' y='123' text-anchor='middle' font-size='20' font-weight='700' fill='#e9ecef'>Paquete B</text>
+<text x='120' y='146' text-anchor='middle' font-size='16' font-weight='400' fill='#e9ecef'>tcp al puerto 8081</text>
+<rect x='300' y='178' width='370' height='52' rx='8' fill='#262a40' stroke='#9aa1ab' stroke-width='2'/>
+<circle cx='326' cy='204' r='15' fill='#1e2133' stroke='#9aa1ab' stroke-width='2'/>
+<text x='326' y='210' text-anchor='middle' font-size='17' font-weight='700' fill='#e9ecef'>1</text>
+<text x='352' y='211' text-anchor='start' font-size='19' font-weight='400' fill='#e9ecef'>conexión establecida</text>
+<text x='656' y='211' text-anchor='end' font-size='18' font-weight='700' fill='#69db7c' font-family='DejaVu Sans Mono, Consolas, monospace'>ACCEPT</text>
+<rect x='300' y='240' width='370' height='52' rx='8' fill='#262a40' stroke='#9aa1ab' stroke-width='2'/>
+<circle cx='326' cy='266' r='15' fill='#1e2133' stroke='#9aa1ab' stroke-width='2'/>
+<text x='326' y='272' text-anchor='middle' font-size='17' font-weight='700' fill='#e9ecef'>2</text>
+<text x='352' y='273' text-anchor='start' font-size='19' font-weight='400' fill='#e9ecef'>tcp, puerto 22</text>
+<text x='656' y='273' text-anchor='end' font-size='18' font-weight='700' fill='#69db7c' font-family='DejaVu Sans Mono, Consolas, monospace'>ACCEPT</text>
+<rect x='300' y='302' width='370' height='52' rx='8' fill='#262a40' stroke='#9aa1ab' stroke-width='2'/>
+<circle cx='326' cy='328' r='15' fill='#1e2133' stroke='#9aa1ab' stroke-width='2'/>
+<text x='326' y='334' text-anchor='middle' font-size='17' font-weight='700' fill='#e9ecef'>3</text>
+<text x='352' y='335' text-anchor='start' font-size='19' font-weight='400' fill='#e9ecef'>tcp, puerto 80</text>
+<text x='656' y='335' text-anchor='end' font-size='18' font-weight='700' fill='#69db7c' font-family='DejaVu Sans Mono, Consolas, monospace'>ACCEPT</text>
+<rect x='300' y='364' width='370' height='52' rx='8' fill='#262a40' stroke='#9aa1ab' stroke-width='2'/>
+<circle cx='326' cy='390' r='15' fill='#1e2133' stroke='#9aa1ab' stroke-width='2'/>
+<text x='326' y='396' text-anchor='middle' font-size='17' font-weight='700' fill='#e9ecef'>4</text>
+<text x='352' y='397' text-anchor='start' font-size='19' font-weight='400' fill='#e9ecef'>tcp, puerto 8080</text>
+<text x='656' y='397' text-anchor='end' font-size='18' font-weight='700' fill='#ff922b' font-family='DejaVu Sans Mono, Consolas, monospace'>REJECT</text>
+<line x1='300' y1='436' x2='670' y2='436' stroke='#9aa1ab' stroke-width='2' stroke-dasharray='6 5'/>
+<text x='485.0' y='429' text-anchor='middle' font-size='15' font-weight='400' fill='#adb5bd'>si ninguna coincide</text>
+<rect x='300' y='444' width='370' height='50' rx='8' fill='#5c1f1f' stroke='#ff6b6b' stroke-width='2'/>
+<text x='316' y='476' text-anchor='start' font-size='19' font-weight='700' fill='#e9ecef'>Regla por default</text>
+<text x='656' y='476' text-anchor='end' font-size='18' font-weight='700' fill='#ff6b6b' font-family='DejaVu Sans Mono, Consolas, monospace'>DROP</text>
+<path d='M220,51 H244 V328 H296' fill='none' stroke='#74c0fc' stroke-width='3' marker-end='url(#mblue)'/>
+<path d='M220,127 H272 V469 H296' fill='none' stroke='#ff922b' stroke-width='3' marker-end='url(#morange)'/>
+<line x1='672' y1='328' x2='702' y2='328' stroke='#74c0fc' stroke-width='3' marker-end='url(#mblue)'/>
+<text x='710' y='322' text-anchor='start' font-size='18' font-weight='700' fill='#e9ecef'>A entra:</text>
+<text x='710' y='344' text-anchor='start' font-size='16' font-weight='400' fill='#e9ecef'>coincide la 3</text>
+<line x1='672' y1='469' x2='702' y2='469' stroke='#ff922b' stroke-width='3' marker-end='url(#morange)'/>
+<text x='710' y='463' text-anchor='start' font-size='18' font-weight='700' fill='#e9ecef'>B se descarta:</text>
+<text x='710' y='485' text-anchor='start' font-size='16' font-weight='400' fill='#e9ecef'>ninguna coincide</text>
+</svg>

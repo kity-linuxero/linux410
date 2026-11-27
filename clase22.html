@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Administración de servidores GNU/Linux - CFL 410 - Clase 22</title>
+    <link rel="icon" type="image/x-icon" href="/img/logos/tux.svg">
+
+    <link rel="stylesheet" href="dist/reset.css">
+    <link rel="stylesheet" href="dist/reveal.css">
+    <link rel="stylesheet" href="dist/theme/white.css">
+    <link rel="stylesheet" href="dist/plugin/highlight/monokai.css">
+    <link rel="stylesheet" href="css/egg.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+        .theme-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            background: rgba(128, 128, 128, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(128, 128, 128, 0.3);
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .theme-toggle .icon {
+            width: 22px;
+            height: 22px;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+        }
+
+        .theme-toggle .icon-sun {
+            color: #f59e0b;
+        }
+
+        .theme-toggle .icon-moon {
+            color: #6366f1;
+        }
+
+        .theme-toggle .icon.hidden {
+            transform: rotate(90deg) scale(0);
+            opacity: 0;
+            position: absolute;
+        }
+
+        .theme-toggle .icon.visible {
+            transform: rotate(0deg) scale(1);
+            opacity: 1;
+        }
+
+        .reveal .compact-table {
+            width: 92%;
+            font-size: 70%;
+        }
+
+        .reveal .very-compact-table {
+            width: 94%;
+            font-size: 62%;
+        }
+
+        .reveal .two-columns {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .reveal .two-columns > * {
+            flex: 1;
+        }
+
+        .reveal .meme-image {
+            max-height: 47vh;
+            width: auto;
+            border-radius: 0.35rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reveal .meme-answer {
+            margin: 0.22rem 0;
+            font-size: 58%;
+            line-height: 1.15;
+        }
+
+        .reveal .terminal-screenshot {
+            max-height: 57vh;
+            width: auto;
+            border-radius: 0.35rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reveal .shortcut-screenshot {
+            width: 96%;
+            height: auto;
+            margin: 1rem auto;
+            border-radius: 0.25rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .reveal .screenshot-column {
+            max-width: 52%;
+        }
+
+        html.print-pdf .theme-toggle,
+        html.reveal-print .theme-toggle {
+            display: none !important;
+        }
+
+        @media print {
+            .theme-toggle {
+                display: none !important;
+            }
+        }
+
+        html.dark-theme {
+            --r-background-color: #1a1a2e !important;
+            --r-main-color: #e0e0e0 !important;
+            --r-heading-color: #f0f0f0 !important;
+            --r-link-color: #64b5f6 !important;
+            --r-link-color-dark: #42a5f5 !important;
+            --r-link-color-hover: #90caf9 !important;
+            --r-selection-background-color: #64b5f6 !important;
+            --r-selection-color: #1a1a2e !important;
+        }
+
+        html.dark-theme .reveal-viewport {
+            background: #1a1a2e !important;
+            background-color: #1a1a2e !important;
+        }
+
+        html.dark-theme .reveal {
+            color: #e0e0e0 !important;
+        }
+
+        html.dark-theme .reveal h1,
+        html.dark-theme .reveal h2,
+        html.dark-theme .reveal h3,
+        html.dark-theme .reveal h4,
+        html.dark-theme .reveal h5,
+        html.dark-theme .reveal h6 {
+            color: #f0f0f0 !important;
+        }
+
+        html.dark-theme .reveal a {
+            color: #64b5f6 !important;
+        }
+
+        html.dark-theme .reveal a:hover {
+            color: #90caf9 !important;
+        }
+
+        html.dark-theme .reveal .slides section[data-background-gradient] {
+            color: #f0f0f0 !important;
+        }
+
+        html.dark-theme .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        html.dark-theme .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .reveal .slide-copy { font-size: 60%; line-height: 1.3; }
+        .reveal .slide-copy p { margin: 0.6em 0; }
+        .reveal .slide-copy blockquote { width: 92%; }
+        .reveal .slide-copy ul, .reveal .slide-copy ol { margin-bottom: 0.4em; }
+        .reveal .slide-copy code { white-space: nowrap; }
+        .reveal .account-table th, .reveal .account-table td { padding: 0.22em 0.45em; }
+
+        /* Clase 12: tablas y bloques de código (base de la clase 11). */
+        .reveal .compact-table { width: 94%; font-size: 60%; line-height: 1.18; margin: 0.3em auto; }
+        .reveal .compact-table th, .reveal .compact-table td { padding: 0.18em 0.4em; }
+        .reveal .compact-table code { white-space: nowrap; }
+        /* El botón de copiar se ubica en la esquina de .codeblock: el contenedor
+           tiene que medir lo mismo que el bloque para que el botón quede adentro. */
+        .reveal pre { width: 92%; font-size: 50%; margin: 0.4em auto; }
+        .reveal pre code { max-height: none; }
+        .reveal .codeblock { width: 92%; margin: 0.4em auto; }
+        .reveal .codeblock > pre { width: 100%; margin: 0; }
+        .reveal .codeblock > button { transform: scale(0.75); transform-origin: top right; }
+        .reveal .salida-nota { font-size: 80%; opacity: 0.7; margin: 0.1em 0 !important; }
+        .reveal .slide-copy ul ul { margin-top: 0.1em; }
+        #labs_clase h3 { font-size: 1.05em; }
+        /* Margen para que el botón de copiar no tape el final de las líneas. */
+        .reveal .codeblock > pre > code { padding-right: 2.6em; }
+        /* Salidas con líneas largas: letra más chica. */
+        #enlace_simbolico pre { font-size: 45%; }
+        /* Portada: repartir el título en dos líneas parejas. */
+        #inicio h4 { text-wrap: balance; }
+        #discos_fisicos .compact-table td:first-child { white-space: nowrap; }
+        #inicio h4 { text-wrap: balance; }
+        #labs_clase h3 { font-size: 1.05em; }
+
+/* Logo IDEP de la última diapositiva: es negro, se invierte en modo oscuro. */
+html.dark-theme #fin img { filter: invert(1); }
+        /* Clase 22: las salidas largas pasan a la línea siguiente en vez de mostrar barra. */
+        .reveal pre code.text { white-space: pre-wrap; }
+        /* Diagramas SVG con versión clara y oscura (como en las clases 13, 18 y 19). */
+        .reveal img.diagrama { display: block; margin: 0.3em auto; max-height: 52vh; width: auto; max-width: 96%; }
+        .reveal img.diagrama.tema-oscuro { display: none; }
+        html.dark-theme .reveal img.diagrama.tema-claro { display: none; }
+        html.dark-theme .reveal img.diagrama.tema-oscuro { display: block; }
+        /* Clase 22: títulos largos en una línea (letra más chica). */
+        #limit_frenar_los_intentos_repetidos h3 { font-size: 1.1em; }
+        #firewalld_zonas_servicios_y_puertos h3 { font-size: 1.1em; }
+        /* Clase 22: diapositivas con tabla o mucho texto, con letra un poco más chica. */
+        #en_ejecucion_o_permanente .slide-copy, #en_ejecucion_o_permanente .compact-table { font-size: 52%; }
+        #en_ejecucion_o_permanente .compact-table { width: 100%; }
+        #en_ejecucion_o_permanente .compact-table th:nth-child(1) { width: 50%; }
+        #en_ejecucion_o_permanente .compact-table th:nth-child(2) { width: 27%; }
+        #en_ejecucion_o_permanente .compact-table th:nth-child(3) { width: 23%; }
+        #las_cinco_preguntas_de_hardening .slide-copy, #las_cinco_preguntas_de_hardening .compact-table { font-size: 50%; }
+        #las_cinco_preguntas_de_hardening .compact-table { width: 100%; }
+        #las_cinco_preguntas_de_hardening .compact-table th:nth-child(1) { width: 42%; }
+        #que_pasa_al_reiniciar .compact-table { width: 70%; }
+        #como_no_quedarse_afuera .slide-copy { font-size: 54%; }
+        #las_reglas_se_leen_en_orden img.diagrama { max-height: 55vh; }
+        #puertos_de_los_servicios_del_curso .compact-table td:nth-child(2) { white-space: nowrap; }
+    </style>
+</head>
+
+<body>
+    <button class="theme-toggle" id="themeToggle" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+        <svg class="icon icon-sun visible" id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="icon icon-moon hidden" id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+    </button>
+
+    <div class="reveal">
+        <div class="slides">
+
+
+
+
+<section>
+<section id="inicio" data-state="customevent" data-transition="slide" data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain"><h3>Administración de servidores GNU/Linux</h3><h4>Clase 22: Firewall</h4><small><p>Módulo 3: Seguridad Informática sobre Servidores GNU/Linux</p></small></section>
+
+<section id="index" data-state="no_footer"><h3>Temas de la clase 22</h3>
+<div class="slide-copy"><ul>
+<li><a href="#/que_hace_un_firewall">Qué hace un firewall y cómo decide</a></li>
+<li><a href="#/por_debajo_nftables_e_iptables">nftables e iptables, por debajo</a></li>
+<li><a href="#/ufw_en_debian">ufw en Debian</a></li>
+<li><a href="#/firewalld_en_rocky">firewalld en Rocky</a></li>
+<li><a href="#/como_no_quedarse_afuera">Cómo no quedarse afuera y qué pasa al reiniciar</a></li>
+<li><a href="#/nc_probar_un_puerto">Mirar el firewall desde afuera con nc y nmap</a></li>
+<li><a href="#/puertos_de_los_servicios_del_curso">Puertos de los servicios del curso</a></li>
+<li><a href="#/la_superficie_de_ataque">Seguridad: superficie de ataque y defensa en profundidad</a></li>
+<li><a href="#/labs">Actividades prácticas y laboratorios</a></li>
+</ul><p><a href="?print-pdf">Exportar a PDF</a></p></div>
+</section>
+
+<section id="objetivos_de_la_clase" data-state="no_footer"><h3>Objetivos de la clase</h3>
+<div class="slide-copy"><p>Al finalizar vas a poder:</p></div>
+<div class="slide-copy"><ul>
+<li>Explicar qué decide un firewall de host y qué no puede arreglar.</li>
+<li>Distinguir un puerto descartado de uno rechazado, y reconocerlo con <code>nc</code> y <code>nmap</code>.</li>
+<li>Dejar un servidor Debian con una regla por default restrictiva usando ufw, con solo lo necesario abierto.</li>
+<li>Abrir y cerrar servicios y puertos en firewalld, y saber qué se pierde si la regla no es permanente.</li>
+<li>Activar un firewall sin quedarte afuera y comprobar el resultado desde otra VM.</li>
+</ul></div>
+</section>
+
+<section id="lo_que_ya_vimos" data-state="no_footer"><h3>Lo que ya vimos</h3>
+<div class="slide-copy"><ul>
+<li><a href="clase4.html#/esquema_red">Clase 4</a>: el reenvío de puertos de la NAT de VirtualBox, el 2222 de la laptop al 22 de la VM.</li>
+<li><a href="clase10.html#/administrar_un_servicio">Clase 10</a>: administrar un servicio, y la <a href="clase10.html#/revision_minima_de_un_servidor">revisión mínima de un servidor</a>.</li>
+<li><a href="clase12.html#/probar_antes_de_reiniciar">Clase 12</a>: probar antes de reiniciar.</li>
+<li><a href="clase14.html#/journalctl">Clase 14</a>: <code>journalctl</code>, y cómo buscar <a href="clase14.html#/por_programa_y_por_texto">por programa y por texto</a>.</li>
+<li><a href="clase17.html#/puertos">Clase 17</a>: los puertos, y <a href="clase17.html#/que_servicios_escuchan">qué servicios escuchan</a> con <code>ss</code>.</li>
+<li><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab19/lab19.2.md" target="_blank" rel="noopener noreferrer">Laboratorio 19.2</a>: abrimos el 8080 en Rocky con <code>firewall-cmd --add-port</code>.</li>
+</ul></div>
+<aside class="notes"><p>todas las anclas con <code>#/</code> se comprobaron con grep como <code>id</code> de <code>&lt;section&gt;</code> en <code>linux410/clase4.html</code>, <code>clase10.html</code>, <code>clase12.html</code>, <code>clase14.html</code>, <code>clase17.html</code> y <code>clase18.html</code>. Los enlaces a las clases 4 y 12 se vuelven a usar más adelante. El Laboratorio 19.2 ya está publicado en <code>linux410-labs</code> (así lo enlaza la clase 20). Las clases 19, 20 y 21 aportan puertos que aparecen en la tabla del final: 53, 8080, 2049 y 445. En la clase 21 quedaron afuera el firewall y SELinux para esta clase; SELinux no entra hoy. Cada tema arranca con la idea y después van los comandos. Docker queda fuera de la clase: si preguntan, se dice que no se ve y que no se probó nada de eso con el firewall.</p>
+</aside>
+</section>
+
+</section>
+
+<section>
+<section id="que_hace_un_firewall" data-state="customevent"><h2>Qué hace un firewall</h2>
+
+</section>
+
+<section id="un_filtro_en_el_propio_equipo" data-state="no_footer"><h3>Un filtro en el propio equipo</h3>
+<div class="slide-copy"><p>Un firewall de host mira cada conexión que quiere entrar al equipo y decide si la deja pasar. Decide por tres datos: la dirección de origen, el puerto de destino y el protocolo.</p></div>
+<div class="slide-copy"><p>Es como el portero de un edificio: controla quién sube, y no sabe qué hace cada oficina.</p></div>
+<div class="slide-copy"><ul>
+<li>El firewall de host corre en el equipo que protege.</li>
+<li>El firewall de red es un equipo, o una función del router, que filtra lo que pasa entre dos redes.</li>
+<li>No mira qué servicio hay detrás. Si nginx está mal configurado, el firewall lo deja igual de roto.</li>
+</ul></div>
+<div class="slide-copy"><p>La NAT de VirtualBox ya filtraba así sin que la llamáramos firewall: desde la laptop solo entra lo que tiene una regla de reenvío, como el 2222 al 22 de la <a href="clase4.html#/esquema_red">clase 4</a>.</p></div>
+<aside class="notes"><p>sin comandos; el concepto sale del apunte, tema 1. El ejemplo de la NAT sirve para ubicar la idea y no es una prueba de esta preparación. Un firewall de red (el del router, por ejemplo) no se practica.</p>
+</aside>
+</section>
+
+<section id="la_superficie_de_ataque" data-state="no_footer"><h3>La superficie de ataque</h3>
+<div class="slide-copy"><p>Cada servicio que escucha es una puerta. <code>ss -tulpn</code> es la lista de puertas:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo ss -tulpn
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process
+udp   UNCONN 0      0          127.0.0.1:323       0.0.0.0:*    users:(("chronyd",pid=760,fd=5))
+tcp   LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=838,fd=7))</code></pre>
+<div class="slide-copy"><p>Primero se apagan los servicios que no hacen falta, como en la <a href="clase10.html#/revision_minima_de_un_servidor">revisión mínima de la clase 10</a>. El firewall cuida las puertas que quedan.</p></div>
+<div class="slide-copy"><p><code>ss</code> mira desde adentro qué escucha. Más adelante, <code>nmap</code> va a mirar desde afuera qué se ve.</p></div>
+<aside class="notes"><p>salida de Rocky (registro <code>debian-estado-inicial-2026-11-26.txt</code>, el <code>ss</code> de Rocky), recortada: se sacaron las líneas de IPv6 y se agregó el espacio que falta entre <code>Port</code> y <code>Process</code> en el encabezado. Debian sin firewall mostró solo <code>sshd</code> en el 22 y los clientes DHCP (<code>dhcpcd</code>) en UDP 68 y 546. Si un servicio no tiene por qué estar en la red, se lo hace escuchar solo en <code>127.0.0.1</code>, como en la <a href="clase17.html#/local_o_todas_las_interfaces">clase 17</a>; el firewall es otra capa, no la reemplaza.</p>
+</aside>
+</section>
+
+<section id="cadenas_input_output_y_forward" data-state="no_footer"><h3>Cadenas: INPUT, OUTPUT y FORWARD</h3>
+<div class="slide-copy"><p>Un paquete recorre una lista de reglas distinta según adónde va. Cada lista se llama cadena (<em>chain</em>):</p></div>
+<div class="slide-copy"><ul>
+<li>INPUT: lo que llega al equipo. Es la que importa hoy.</li>
+<li>OUTPUT: lo que sale del equipo. Casi siempre se deja pasar, y acá solo la nombramos.</li>
+<li>FORWARD: lo que pasa de una placa a otra, como hace un router. No lo usamos.</li>
+</ul></div>
+<div class="slide-copy"><p>Cada cadena tiene sus reglas y su regla por default, que se aplica cuando ninguna regla coincide.</p></div>
+<aside class="notes"><p>conceptual, sin comandos. Los nombres en mayúscula son los de iptables, y son los que aparecen en <code>iptables -L</code> y en los tutoriales; nftables los escribe en minúscula como <em>hooks</em> (<code>hook input</code>), y firewalld arma su propia cadena <code>filter_INPUT</code>. ufw trae de fábrica <code>Default: deny (incoming), allow (outgoing), disabled (routed)</code> (se ve más adelante). Filtrar la salida existe y se usa en servidores muy cerrados; probar <code>ufw default deny outgoing</code> sin cuidado deja al equipo sin DNS ni actualizaciones (sin probar), y por eso no se practica.</p>
+</aside>
+</section>
+
+<section id="las_partes_de_una_regla" data-state="no_footer"><h3>Las partes de una regla</h3>
+<img src="img/c22/anatomia-regla.svg" alt="Una regla del firewall en seis partes: cadena INPUT, origen 192.168.50.20, destino este equipo, protocolo tcp, puerto 80 y acción ACCEPT. Se lee: lo que entra al equipo desde 192.168.50.20, por tcp al puerto 80, se acepta. Abajo, el comando de ufw que la crea: ufw allow from 192.168.50.20 to any port 80 proto tcp" class="diagrama tema-claro"><img src="img/c22/anatomia-regla-oscuro.svg" alt="Una regla del firewall en seis partes: cadena INPUT, origen 192.168.50.20, destino este equipo, protocolo tcp, puerto 80 y acción ACCEPT. Se lee: lo que entra al equipo desde 192.168.50.20, por tcp al puerto 80, se acepta. Abajo, el comando de ufw que la crea: ufw allow from 192.168.50.20 to any port 80 proto tcp" class="diagrama tema-oscuro">
+<div class="slide-copy"><p>Una regla dice en qué cadena va, a qué paquetes se aplica (origen, destino, protocolo, puerto) y qué se hace con ellos (la acción).</p></div>
+<aside class="notes"><p>diagrama propio, en claro (<code>img/c22/anatomia-regla.svg</code>) y oscuro (<code>img/c22/anatomia-regla-oscuro.svg</code>). La regla es real: se creó con <code>ufw allow from 192.168.50.20 to any port 80 proto tcp</code> y <code>iptables -S ufw-user-input</code> la mostró como <code>-A ufw-user-input -s 192.168.50.20/32 -p tcp -m tcp --dport 80 -j ACCEPT</code> (<code>debian-iptables-nft-2026-11-26.txt</code>); ufw la cuelga de su cadena <code>ufw-user-input</code>, que se recorre desde INPUT. Las acciones que se ven en la clase son ACCEPT (dejar pasar), DROP (descartar) y REJECT (rechazar). La misma regla vuelve en la diapositiva de iptables.</p>
+</aside>
+</section>
+
+<section id="las_reglas_se_leen_en_orden" data-state="no_footer"><h3>Las reglas se leen en orden</h3>
+<img src="img/c22/orden-reglas.svg" alt="La cadena INPUT con cuatro reglas en orden: 1, conexión establecida, ACCEPT; 2, tcp puerto 22, ACCEPT; 3, tcp puerto 80, ACCEPT; 4, tcp puerto 8080, REJECT; y abajo, si ninguna coincide, la regla por default DROP. El paquete A, tcp al puerto 80, baja hasta la regla 3 y entra. El paquete B, tcp al puerto 8081, no coincide con ninguna y la regla por default lo descarta" class="diagrama tema-claro"><img src="img/c22/orden-reglas-oscuro.svg" alt="La cadena INPUT con cuatro reglas en orden: 1, conexión establecida, ACCEPT; 2, tcp puerto 22, ACCEPT; 3, tcp puerto 80, ACCEPT; 4, tcp puerto 8080, REJECT; y abajo, si ninguna coincide, la regla por default DROP. El paquete A, tcp al puerto 80, baja hasta la regla 3 y entra. El paquete B, tcp al puerto 8081, no coincide con ninguna y la regla por default lo descarta" class="diagrama tema-oscuro">
+<div class="slide-copy"><p>El firewall compara cada paquete con las reglas, de arriba abajo, y aplica la primera que coincide. Si ninguna coincide, manda la regla por default. Una regla por default restrictiva dice: lo que no se permitió, no pasa.</p></div>
+<div class="slide-copy"><p>La primera regla deja pasar las conexiones ya establecidas: si el equipo abrió una conexión, la respuesta tiene que poder entrar.</p></div>
+<aside class="notes"><p>diagrama propio, en claro (<code>img/c22/orden-reglas.svg</code>) y oscuro (<code>img/c22/orden-reglas-oscuro.svg</code>). Las reglas son las de la prueba en Debian con ufw: 22 y 80 permitidos, 8080 con <code>ufw reject</code> y 8081 sin regla; <code>nc</code> desde Rocky dio <code>Connected</code> al 80 y <code>TIMEOUT</code> al 8081 (<code>nc-2026-11-26.txt</code>). Es una simplificación: en ufw la regla de conexión establecida está en <code>ufw-before-input</code> y las del usuario en <code>ufw-user-input</code>, pero el orden es ese, y la regla por default de INPUT es <code>DROP</code>. Una sesión SSH que ya estaba abierta sigue andando al activar el firewall por la regla 1. Las cadenas se leen en nftables, en la nota de «nftables: lo que corre por debajo». Tráfico establecido: en Debian con ufw la regla es <code>ct state related,established ... accept</code> en <code>ufw-before-input</code> (<code>debian-nft-ufw-2026-11-26.txt</code>); en Rocky, <code>ct state { established, related } accept</code> en <code>filter_INPUT</code> (<code>rocky-nft-2026-11-26.txt</code>). La sesión que siguió viva se probó en <code>debian-ufw-2026-11-26.txt</code> y se retoma en «Cómo no quedarse afuera».</p>
+</aside>
+</section>
+
+<section id="descartar_o_rechazar" data-state="no_footer"><h3>Descartar o rechazar</h3>
+<div class="slide-copy"><p>Cuando el firewall frena una conexión, puede hacerlo de dos maneras:</p></div>
+<div class="slide-copy"><ul>
+<li>Descartar (<em>drop</em>): tira el paquete y no contesta. Del otro lado la conexión espera hasta que vence el tiempo.</li>
+<li>Rechazar (<em>reject</em>): contesta que no. Del otro lado el error es inmediato.</li>
+</ul></div>
+<div class="slide-copy"><p>Desde Rocky, contra Debian con ufw (el 8081 con <code>ufw deny</code>, el 8080 con <code>ufw reject</code>):</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ curl -sS -m 5 http://debian:8081/
+curl: (28) Connection timed out after 5001 milliseconds
+$ curl -sS -m 5 http://debian:8080/
+curl: (7) Failed to connect to debian port 8080: Conexión rehusada</code></pre>
+<div class="slide-copy"><p>El primero tardó cinco segundos y el segundo falló al instante.</p></div>
+<aside class="notes"><p>salidas de <code>debian-servicio-web-2026-11-26.txt</code>, pasos 4 y 5 (el 8081 con <code>ufw deny 8081/tcp</code>; sin regla pasa lo mismo, también rc 28). <code>-m 5</code> corta a los 5 segundos. El <code>reject</code> tardó 6 ms y devolvió rc 7; el <code>deny</code>, 5,008 s y rc 28. ufw rechaza los TCP con un <code>reset</code>, y por eso de afuera se ve igual que un puerto sin servicio (sin ningún firewall, <code>curl http://debian:8080/</code> también dio <code>Conexión rehusada</code>). La regla por default de ufw descarta (<code>Chain INPUT (policy DROP ...)</code>, <code>debian-iptables-nft-2026-11-26.txt</code>). Cambiarla con <code>ufw default reject incoming</code> es dato de la documentación (sin probar).</p>
+</aside>
+</section>
+
+</section>
+
+<section>
+<section id="por_debajo_nftables_e_iptables" data-state="customevent"><h2>Por debajo: nftables e iptables</h2>
+
+</section>
+
+<section id="nftables_lo_que_corre_por_debajo" data-state="no_footer"><h3>nftables: lo que corre por debajo</h3>
+<div class="slide-copy"><p>nftables es el sistema de filtrado del kernel de Linux. ufw y firewalld escriben ahí las reglas que les pedimos.</p></div>
+<div class="slide-copy"><p>Para el curso alcanza con leerlo: <code>nft list</code> muestra lo que hay realmente cargado. No escribimos reglas nft a mano.</p></div>
+<div class="slide-copy"><p>Con firewalld en Rocky hay una tabla propia. Con ufw en Debian, las tablas son las de <code>iptables</code>, que veremos enseguida:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo nft list tables      (Rocky)
+table inet firewalld
+
+$ sudo nft list tables      (Debian, con ufw)
+table ip filter
+table ip6 filter
+
+</code></pre>
+<aside class="notes"><p>salidas de <code>rocky-firewalld-2026-11-26.txt</code> (última parte del primer <code>nft list</code>) y de <code>debian-nft-ufw-2026-11-26.txt</code>. Los textos entre paréntesis y la línea en blanco son agregados para la diapositiva. Los avisos <code># Warning</code> salen por el canal de errores y el registro los muestra juntos. Sin firewall, <code>sudo nft list ruleset</code> en Debian no imprime nada (0 líneas, <code>debian-estado-inicial-2026-11-26.txt</code>). El ruleset completo tiene 389 líneas en Debian con ufw y 345 en Rocky: no se abre entero, se lee por cadenas. Cadena de entrada de firewalld, si hace falta mostrarla (Rocky, <code>rocky-nft-2026-11-26.txt</code>, recortada: sin <code>table inet firewalld {</code> ni la llave final): <code>sudo nft list chain inet firewalld filter_INPUT</code> da <code>type filter hook input priority filter + 10; policy accept;</code>, <code>ct state { established, related } accept</code>, <code>ct status dnat accept</code>, <code>iifname "lo" accept</code>, <code>ct state invalid drop</code>, <code>jump filter_INPUT_ZONES</code> y, al final, <code>reject with icmpx admin-prohibited</code>. La primera regla es la del tráfico establecido; <code>jump filter_INPUT_ZONES</code> va a las reglas de la zona de cada placa; lo que nadie permitió llega a la última línea y se rechaza. La regla por default de la cadena dice <code>accept</code>, pero esa última regla rechaza todo lo no permitido antes. Ese rechazo es un ICMP «administrativamente prohibido»: desde Debian, <code>curl</code> falla al instante (<code>Could not connect to server</code>) y <code>nc -vz -w 3 rocky 80</code> dice <code>No route to host</code> (<code>rocky-servicio-web-2026-11-26.txt</code>). El Laboratorio 19.2 dice que firewalld «descarta»; por la red interna rechaza, y esa frase del laboratorio queda por revisar. En ufw, la regla por default es <code>DROP</code>. <code>ct state</code> es el estado de la conexión; <code>iifname "lo"</code> es la interfaz local. No hace falta explicar cada línea. Las reglas de la zona <code>public</code> están en <code>filter_IN_public_allow</code>: <code>tcp dport 22 accept</code>, <code>ip6 daddr fe80::/64 udp dport 546 accept</code> y <code>tcp dport 9090 accept</code> (ssh, dhcpv6-client y cockpit); después de <code>firewall-cmd --add-service=http</code> se suma <code>tcp dport 80 accept</code> (<code>rocky-nft-2026-11-26.txt</code>, <code>rocky-firewalld-2026-11-26.txt</code>). Sirve si alguien pregunta qué hace firewalld por debajo.</p>
+</aside>
+</section>
+
+<section id="iptables_lo_mismo_a_mano" data-state="no_footer"><h3>iptables: lo mismo, a mano</h3>
+<div class="slide-copy"><p>iptables es la herramienta anterior. Su sintaxis aparece todavía en tutoriales, foros y servidores viejos. ufw escribe esas reglas por nosotros.</p></div>
+<div class="slide-copy"><p>Abrir el 80 con ufw:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo ufw allow 80/tcp</code></pre>
+<div class="slide-copy"><p>Lo mismo con iptables, una regla para IPv4 y otra para IPv6:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+$ sudo ip6tables -A INPUT -p tcp --dport 80 -j ACCEPT</code></pre>
+<div class="slide-copy"><ul>
+<li><code>-A INPUT</code>: agregar al final de la cadena INPUT.</li>
+<li><code>-p tcp --dport 80</code>: el protocolo y el puerto de destino.</li>
+<li><code>-j ACCEPT</code>: la acción.</li>
+</ul></div>
+<div class="slide-copy"><p>ufw además arma la regla por default, la del tráfico establecido y se encarga de que todo vuelva al reiniciar.</p></div>
+<aside class="notes"><p>única diapositiva de iptables, acordada; se recortó a una comparación (2026-11-26). La línea de iptables puro se probó en Debian sin ufw (<code>iptables-puro-2026-11-26.txt</code>): las dos órdenes no imprimen nada y <code>sudo iptables -S INPUT</code> mostró <code>-A INPUT -p tcp -m tcp --dport 80 -j ACCEPT</code> (igual con <code>ip6tables</code>); se borraron con <code>-D</code>. En Debian 13 <code>iptables</code> es <code>iptables-nft</code>: <code>sudo iptables -V</code> dio <code>iptables v1.8.11 (nf_tables)</code> (<code>debian-iptables-nft-2026-11-26.txt</code>). Lo que ufw escribió de verdad para <code>allow 80/tcp</code> fue <code>-A ufw-user-input -p tcp -m tcp --dport 80 -j ACCEPT</code>, en su propia cadena, que se recorre desde INPUT; <code>-m tcp</code> lo agrega ufw solo. Con ufw, la regla se cargó dos veces (<code>Rule added</code> y <code>Rule added (v6)</code>), y después del reinicio de Debian las reglas seguían (<code>debian-reinicio-2026-11-26.txt</code>). Que las reglas de iptables escritas a mano se pierden al reiniciar si no se guardan (<code>iptables-save</code>, <code>netfilter-persistent</code>) es dato de la documentación (sin probar). En Rocky, con firewalld activo, <code>sudo iptables -S</code> muestra solo las tres reglas por default (<code>-P</code>) en <code>ACCEPT</code>, porque firewalld escribe en su propia tabla (<code>rocky-nft-2026-11-26.txt</code>). Mezclar reglas a mano con ufw o firewalld pone dos administradores sobre lo mismo (sin probar).</p>
+</aside>
+</section>
+
+</section>
+
+<section>
+<section id="ufw_en_debian" data-state="customevent"><h2>ufw en Debian</h2>
+
+</section>
+
+<section id="ufw_una_capa_simple" data-state="no_footer"><h3>ufw: una capa simple</h3>
+<div class="slide-copy"><p>ufw (<em>Uncomplicated Firewall</em>) es una capa simple sobre las reglas de iptables. Le decís «dejá entrar el 22» y él escribe las reglas. Es lo habitual en Debian y Ubuntu.</p></div>
+<div class="slide-copy"><p>Debian no trae firewall activo. Se instala ufw (siempre con <code>sudo</code>):</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo apt install ufw
+$ sudo ufw status
+Status: inactive</code></pre>
+<div class="slide-copy"><p>Instalarlo no activa nada: el servicio queda habilitado, pero el firewall sigue apagado.</p></div>
+<aside class="notes"><p>instalación probada: <code>ufw</code> 0.36.2-9, un solo paquete, 169 kB de descarga y 859 kB instalados (<code>debian-ufw-2026-11-26.txt</code>). Sin <code>sudo</code>, <code>ufw status</code> dio <code>bash: ufw: orden no encontrada</code>, porque <code>/usr/sbin</code> no está en el <code>PATH</code> de un usuario común: dato para el laboratorio. Debian 13 ya traía <code>iptables</code>; si el paquete lo arrastra en una instalación sin <code>iptables</code> es dato de la documentación (sin probar). <code>/etc/default/ufw</code> trae <code>IPV6=yes</code>, y por eso cada regla se carga dos veces y aparece una línea <code>(v6)</code>. La salida de <code>apt install</code> no se muestra.</p>
+</aside>
+</section>
+
+<section id="regla_por_default_y_ssh_primero" data-state="no_footer"><h3>Regla por default y SSH primero</h3>
+<div class="slide-copy"><p>Primero la regla por default, después SSH, y recién al final se activa:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo ufw default deny incoming
+Default incoming policy changed to 'deny'
+(be sure to update your rules accordingly)
+$ sudo ufw default allow outgoing
+Default outgoing policy changed to 'allow'
+(be sure to update your rules accordingly)
+$ sudo ufw allow ssh
+Rules updated
+Rules updated (v6)</code></pre>
+<div class="slide-copy"><p><code>allow ssh</code> queda como <code>22/tcp</code>: ufw busca el nombre en <code>/etc/services</code>. Es lo mismo que <code>ufw allow 22/tcp</code>.</p></div>
+<div class="slide-copy"><p>Con el firewall todavía inactivo, <code>ufw show added</code> lista lo que cargamos.</p></div>
+<aside class="notes"><p>salidas de <code>debian-ufw-2026-11-26.txt</code>. Con el firewall inactivo, los dos <code>default</code> no cambian nada todavía, y esos eran ya los valores de fábrica. <code>sudo ufw show added</code> dio <code>Added user rules (see 'ufw status' for running firewall):</code> y <code>ufw allow 22/tcp</code>; se muestra en la diapositiva «Cómo no quedarse afuera». <code>ufw app list</code> ofrece perfiles (<code>ufw app info "Nginx HTTP"</code> dio <code>Port: 80/tcp</code>), pero <code>allow http</code> y <code>allow "Nginx HTTP"</code> no se ejecutaron (sin probar).</p>
+</aside>
+</section>
+
+<section id="activar_el_firewall_y_ver_el_estado" data-state="no_footer"><h3>Activar el firewall y ver el estado</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo ufw enable
+Command may disrupt existing ssh connections. Proceed with operation (y|n)? y
+Firewall is active and enabled on system startup
+$ sudo ufw status verbose
+Status: active
+...
+Default: deny (incoming), allow (outgoing), disabled (routed)
+...
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    Anywhere
+22/tcp (v6)                ALLOW IN    Anywhere (v6)</code></pre>
+<div class="slide-copy"><ul>
+<li>ufw avisa porque activarlo puede cortar una sesión SSH. Sin respuesta, termina con <code>Aborted</code>.</li>
+<li><code>enable</code> lo deja activo en el próximo arranque.</li>
+<li><code>Default</code> es la regla por default; <code>(v6)</code> es la misma regla para IPv6.</li>
+<li>Lo que no figura en la lista, no entra. Conviene mirar <code>ufw status</code> después de cada cambio.</li>
+</ul></div>
+<aside class="notes"><p>en el registro se contestó con <code>echo y | sudo ufw enable</code>, y la salida es esa; en terminal se escribe <code>y</code> a mano. Sin terminal y sin respuesta imprimió el aviso y <code>Aborted</code>, y el firewall siguió inactivo (<code>debian-ufw-2026-11-26.txt</code>). La sesión SSH que estaba abierta (un bucle con <code>date</code> cada segundo) siguió recibiendo datos después del <code>enable</code>, y una conexión nueva entró. Se retoma en «Cómo no quedarse afuera». <code>status verbose</code> de <code>debian-ufw-2026-11-26.txt</code>, con los espacios finales de las columnas <code>From</code> sacados y recortado con <code>...</code>: faltan las líneas <code>Logging: on (low)</code> y <code>New profiles: skip</code>. Con <code>status</code> a secas la columna dice <code>ALLOW</code>; con <code>verbose</code> o <code>numbered</code>, <code>ALLOW IN</code>. <code>sudo ufw status numbered</code> numera las reglas (las de IPv4 primero y las <code>(v6)</code> después): se usa al borrar por número.</p>
+</aside>
+</section>
+
+<section id="abrir_rechazar_y_borrar" data-state="no_footer"><h3>Abrir, rechazar y borrar</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo ufw allow 80/tcp
+Rule added
+Rule added (v6)
+$ sudo ufw reject 8080/tcp
+Rule added
+Rule added (v6)
+$ sudo ufw delete reject 8080/tcp
+Rule deleted
+Rule deleted (v6)</code></pre>
+<div class="slide-copy"><ul>
+<li><code>allow</code> deja pasar, <code>deny</code> descarta y <code>reject</code> rechaza.</li>
+<li>Para borrar, se repite el comando con el que se agregó, con <code>delete</code> delante.</li>
+<li>También se borra por número (<code>ufw delete 4</code>), pero el número cambia con cada borrado y la regla <code>(v6)</code> queda.</li>
+</ul></div>
+<aside class="notes"><p>salidas de <code>debian-ufw-2026-11-26.txt</code> y <code>debian-servicio-web-2026-11-26.txt</code>. El <code>ufw delete reject 8080/tcp</code> salió sin preguntar. Borrar por número (<code>echo y | sudo ufw delete 4</code>) mostró <code>Deleting:</code> con la regla <code>deny 8081/tcp</code> y preguntó <code>Proceed with operation (y|n)?</code>; la regla <code>(v6)</code> del 8081 quedó, y un <code>ufw delete deny 8081/tcp</code> posterior dio <code>Could not delete non-existent rule</code> para IPv4. <code>ufw delete allow 9999/tcp</code> dio <code>Could not delete non-existent rule</code> y la versión <code>(v6)</code>. <code>deny</code> y <code>reject</code> se compararon en la diapositiva «Descartar o rechazar».</p>
+</aside>
+</section>
+
+<section id="limit_frenar_los_intentos_repetidos" data-state="no_footer"><h3>limit: frenar los intentos repetidos</h3>
+<div class="slide-copy"><p><code>ufw limit ssh</code> permite SSH, pero frena a quien abre demasiadas conexiones seguidas:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo ufw limit ssh
+Rule updated
+Rule updated (v6)</code></pre>
+<div class="slide-copy"><p>Reemplaza a la regla <code>allow</code> del 22. En <code>ufw status</code>, la columna dice <code>LIMIT IN</code>.</p></div>
+<div class="slide-copy"><p>El criterio de ufw: seis conexiones nuevas en 30 segundos desde la misma dirección. A la sexta, la conexión se rechaza:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ ssh cristian@debian
+ssh: connect to host debian port 22: Connection refused</code></pre>
+<div class="slide-copy"><p>Es la idea de frenar la fuerza bruta. fail2ban hace algo parecido con más inteligencia, mirando los logs, pero hoy solo lo nombramos.</p></div>
+<aside class="notes"><p>salidas de <code>debian-ufw-limit-2026-11-26.txt</code>. El <code>ssh</code> de la diapositiva fue un comando con opciones (<code>-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5</code>) y <code>true</code> al final; se simplificó para la proyección, y el mensaje es el real. Desde Rocky, ocho conexiones seguidas al 22: las cinco primeras entraron y desde la sexta, <code>Conexión rehusada</code>. En <code>iptables -S ufw-user-input</code> se ve el contador por origen (<code>-m recent --update --seconds 30 --hitcount 6</code>) y el salto a <code>ufw-user-limit</code>. fail2ban no se instaló ni se probó; su clase salió del curso. Después se volvió a <code>ufw allow ssh</code>, que reemplazó la regla. Registro de lo que bloquea (ya no es diapositiva), <code>debian-ufw-log-2026-11-26.txt</code>: ufw registra lo que bloquea; en esta Debian no hay <code>rsyslog</code>, así que los mensajes van al log del kernel y se leen con el journal, como en la <a href="clase14.html#/por_programa_y_por_texto">clase 14</a>. <code>sudo journalctl -k | grep "UFW BLOCK"</code> dio <code>nov 26 14:19:36 lab2-vm kernel: [UFW BLOCK] IN=enp0s8 OUT= SRC=192.168.50.20 DST=192.168.50.10 ... DPT=3306 SYN</code>; se lee: entró por <code>enp0s8</code>, desde Rocky, al puerto 3306, y se bloqueó. La línea está recortada: se sacaron <code>TTL</code>, <code>DF</code>, <code>PROTO</code>, <code>SPT</code> y los campos <code>MAC</code>, <code>LEN</code>, <code>TOS</code>, <code>PREC</code>, <code>ID</code>, <code>WINDOW</code>, <code>RES</code> y <code>URGP</code> (se reemplazaron por <code>...</code> donde quedó el hueco). El registro tiene límite de velocidad: sirve para ver que algo pasó, no para contar intentos. En la prueba, tras unos escaneos de <code>nmap</code> de mil puertos, <code>journalctl -k</code> tenía 19 líneas <code>UFW BLOCK</code>, no miles, por el límite de la regla <code>LOG</code> (<code>limit rate 3/minute burst 10</code>). <code>ufw logging</code> sin nivel da <code>ERROR: Invalid syntax</code>; los niveles que se probaron son <code>off</code>, <code>on</code>, <code>medium</code> y <code>low</code> (por omisión <code>low</code>). En el registro se usó <code>journalctl</code> con <code>--no-pager</code>.</p>
+</aside>
+</section>
+
+<section id="consultas" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos:</p></div>
+<div class="slide-copy"><ul>
+<li>Qué decide un firewall de host. Reglas en orden</li>
+<li>drop y reject. Ejemplo con <code>curl</code></li>
+<li>nftables por debajo, con <code>nft list</code>, e iptables</li>
+<li>ufw: regla por default y <code>allow ssh</code> antes de <code>enable</code></li>
+<li><code>status verbose</code>, <code>allow</code>, <code>deny</code>, <code>reject</code> y <code>delete</code></li>
+<li><code>limit</code>, fail2ban</li>
+</ul></div>
+</section>
+
+</section>
+
+<section>
+<section id="firewalld_en_rocky" data-state="customevent"><h2>firewalld en Rocky</h2>
+
+</section>
+
+<section id="firewalld_zonas_servicios_y_puertos" data-state="no_footer"><h3>firewalld: zonas, servicios y puertos</h3>
+<div class="slide-copy"><p>firewalld es el administrador de firewall que trae Rocky y la familia Red Hat. Por debajo usa nftables, como vimos. En lugar de una lista plana de reglas, las agrupa en zonas.</p></div>
+<div class="slide-copy"><ul>
+<li>Zona: un conjunto de reglas con un nombre. Cada placa de red pertenece a una. <code>public</code> es la de fábrica; <code>block</code> rechaza todo, <code>drop</code> descarta todo y <code>trusted</code> deja pasar todo.</li>
+<li>Servicio: un nombre que equivale a uno o más puertos: <code>http</code> es <code>80/tcp</code>, <code>ssh</code> es <code>22/tcp</code> y <code>cockpit</code> es <code>9090/tcp</code>.</li>
+<li>Puerto: un número y un protocolo, como <code>8080/tcp</code>.</li>
+</ul></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo firewall-cmd --get-zones
+block dmz drop external home internal nm-shared public trusted work
+$ sudo firewall-cmd --info-service=http
+http
+  ports: 80/tcp
+  ...</code></pre>
+<aside class="notes"><p>conceptual. El backend es <code>nftables</code> (<code>FirewallBackend=nftables</code>, <code>rocky-firewalld-2026-11-26.txt</code>). firewalld está <code>enabled</code> y <code>active</code> en la OVA, versión 1.3.4. salidas de <code>rocky-firewalld-2026-11-26.txt</code>; <code>--info-service</code> recortado (siguen <code>protocols</code>, <code>source-ports</code>, <code>modules</code>, <code>destination</code>, <code>includes</code> y <code>helpers</code>, vacíos). El <code>target</code> de cada zona sale de <code>--list-all-zones</code> en el mismo registro: <code>block</code> es <code>%%REJECT%%</code>, <code>drop</code> es <code>DROP</code> y <code>trusted</code> es <code>ACCEPT</code>. <code>--get-services</code> lista 225 servicios. Sin probar: cambiar la zona de una placa (<code>--change-interface</code>) y la zona por omisión.</p>
+</aside>
+</section>
+
+<section id="lo_que_trae_de_fabrica" data-state="no_footer"><h3>Lo que trae de fábrica</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo firewall-cmd --state
+running
+$ sudo firewall-cmd --get-active-zones
+public
+  interfaces: enp0s3 enp0s8
+$ sudo firewall-cmd --list-all
+public (active)
+  target: default
+  interfaces: enp0s3 enp0s8
+  services: cockpit dhcpv6-client ssh
+  ports:
+  ...</code></pre>
+<div class="slide-copy"><p>Las dos placas, la NAT y la red interna, están en la zona <code>public</code>. La zona deja pasar <code>ssh</code>, <code>cockpit</code> y <code>dhcpv6-client</code>.</p></div>
+<div class="slide-copy"><p>Todo lo demás se rechaza.</p></div>
+<aside class="notes"><p>salidas de <code>rocky-firewalld-2026-11-26.txt</code>; el <code>list-all</code> está recortado (faltan <code>icmp-block-inversion</code>, <code>sources</code>, <code>protocols</code>, <code>forward</code>, <code>masquerade</code>, <code>forward-ports</code>, <code>source-ports</code>, <code>icmp-blocks</code> y <code>rich rules</code>). <code>cockpit</code> está permitido y el paquete no está instalado en esta VM (<code>rpm -q cockpit</code> dice que no): <code>nmap</code> ve el 9090 <code>closed</code> y no <code>filtered</code>. El archivo de la zona, <code>/etc/firewalld/zones/public.xml</code>, es XML y solo lo lee root; no se edita a mano.</p>
+</aside>
+</section>
+
+<section id="en_ejecucion_o_permanente" data-state="no_footer"><h3>En ejecución o permanente</h3>
+<div class="slide-copy"><p>firewalld guarda dos estados:</p></div>
+<div class="slide-copy"><ul>
+<li>En ejecución: lo que filtra ahora.</li>
+<li>Permanente: lo que se carga en el próximo arranque o con <code>--reload</code>.</li>
+</ul></div>
+<div class="slide-copy"><p>Un comando sin <code>--permanent</code> toca el primero. Con <code>--permanent</code> toca el segundo y no cambia lo que filtra ahora. Qué pasa con el servicio <code>http</code>:</p></div>
+<table class="compact-table">
+<thead>
+<tr>
+<th>Comando</th>
+<th>En ejecución</th>
+<th>Permanente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>firewall-cmd --add-service=http</code></td>
+<td>con <code>http</code></td>
+<td>sin <code>http</code></td>
+</tr>
+<tr>
+<td><code>firewall-cmd --reload</code></td>
+<td>sin <code>http</code> (se perdió)</td>
+<td>sin <code>http</code></td>
+</tr>
+<tr>
+<td><code>firewall-cmd --permanent --add-service=http</code></td>
+<td>sin <code>http</code> (todavía no)</td>
+<td>con <code>http</code></td>
+</tr>
+<tr>
+<td><code>firewall-cmd --reload</code></td>
+<td>con <code>http</code></td>
+<td>con <code>http</code></td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><p>Cada comando contesta <code>success</code>.</p></div>
+<div class="slide-copy"><p>Es lo que hicimos con el 8080 en el <a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab19/lab19.2.md" target="_blank" rel="noopener noreferrer">Laboratorio 19.2</a>: sin <code>--permanent</code>, para que no quede nada olvidado.</p></div>
+<aside class="notes"><p>la tabla se acortó a los cuatro pasos que enseñan, de la tabla completa de <code>rocky-firewalld-2026-11-26.txt</code> (el resto era sacar el servicio de la misma manera). Las celdas resumen lo que mostró <code>--list-services</code> y <code>--permanent --list-services</code> en cada paso; la lista completa en ejecución era <code>cockpit dhcpv6-client http ssh</code> o <code>cockpit dhcpv6-client ssh</code>. Los comandos de la tabla llevan <code>sudo</code> en el registro. Con el curl desde Debian se vio lo mismo: <code>200</code> con el servicio abierto, <code>rc 7</code> tras el <code>--reload</code> sin <code>--permanent</code>, y <code>200</code> de nuevo tras <code>--permanent</code> y <code>--reload</code> (<code>rocky-servicio-web-2026-11-26.txt</code>). Un nombre mal escrito da <code>Error: INVALID_SERVICE: httpp</code> con rc 101. Laboratorio 19.2 (ya no es diapositiva), <code>rocky-firewalld-2026-11-26.txt</code>: se abrió el 8080 en Rocky con <code>sudo firewall-cmd --add-port=8080/tcp</code> (<code>success</code>) y <code>sudo firewall-cmd --list-ports</code> dio <code>8080/tcp</code>; en el registro los dos comandos se corrieron junto con otros. Sin <code>--permanent</code>, el puerto valía hasta el próximo <code>--reload</code> o reinicio, que para un laboratorio es lo que se quiere. Con <code>--permanent</code>, la regla queda guardada, pero hace falta <code>--reload</code> para que valga ya. <code>firewall-cmd --runtime-to-permanent</code> guarda todo lo que está en ejecución, incluso lo que se sacó: mirar <code>--list-all</code> antes de usarlo. Probado: con <code>http</code> permanente y el 8080 solo en ejecución, se sacó <code>http</code> y se agregó el 8080 sin <code>--permanent</code>; después del comando la lista permanente quedó con <code>cockpit dhcpv6-client ssh</code> y <code>8080/tcp</code>, es decir, <code>http</code> desapareció también de lo permanente. El Laboratorio 19.2 dice que firewalld «descarta» y que se ve completo en esta clase: por la red interna rechaza (ver la nota de «nftables: lo que corre por debajo»). Esa frase del laboratorio hay que revisarla.</p>
+</aside>
+</section>
+
+</section>
+
+<section>
+<section id="probar_y_no_quedarse_afuera" data-state="customevent"><h2>Probar y no quedarse afuera</h2>
+
+</section>
+
+<section id="como_no_quedarse_afuera" data-state="no_footer"><h3>Cómo no quedarse afuera</h3>
+<div class="slide-copy"><p>Un firewall mal activado puede cortar la conexión con la que lo administrás. El orden de trabajo sale de ahí:</p></div>
+<div class="slide-copy"><ol>
+<li>Permitir primero el acceso por SSH.</li>
+<li>Revisar la lista de reglas.</li>
+<li>Activar la regla por default restrictiva.</li>
+<li>Abrir una sesión nueva, en otra terminal, y comprobar que entra.</li>
+<li>Recién entonces cerrar la sesión que estaba abierta.</li>
+</ol></div>
+<div class="slide-copy"><p>La lista, con ufw, antes de activar (en firewalld, <code>firewall-cmd --list-all</code>):</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo ufw show added
+Added user rules (see 'ufw status' for running firewall):
+ufw allow 22/tcp</code></pre>
+<div class="slide-copy"><p>Una sesión abierta no prueba nada, porque sigue por la regla de tráfico establecido. La prueba es una conexión nueva: con ufw recién activado, <code>who</code> mostró las dos sesiones, ambas desde <code>10.0.2.2</code>, la NAT de VirtualBox (<a href="clase4.html#/esquema_red">clase 4</a>).</p></div>
+<div class="slide-copy"><p>Si igual te quedás afuera, la consola de VirtualBox no usa la red (<a href="clase18.html#/comprobar_y_recargar">clase 18</a>). Desde ahí, en Debian: <code>sudo ufw disable</code>.</p></div>
+<aside class="notes"><p>el orden sale del apunte, tema 6. <code>ufw show added</code> es de <code>debian-ufw-2026-11-26.txt</code>, con el firewall todavía inactivo. En Debian se probó el orden completo: regla por default, <code>allow ssh</code>, <code>enable</code>, sesión nueva. El bloqueo real por activar sin la regla de SSH no se probó (sin probar). La idea del orden se parece a la de la <a href="clase12.html#/probar_antes_de_reiniciar">clase 12</a>: probar antes de dar algo por hecho. La sesión nueva (ya no es diapositiva aparte): <code>who</code> de <code>debian-ufw-2026-11-26.txt</code>, con dos líneas iguales <code>cristian sshd 2026-11-26 14:17 (10.0.2.2)</code>. <code>sudo ufw disable</code> contestó <code>Firewall stopped and disabled on system startup</code> y se probó por SSH, no por la consola. La recuperación por la consola de VirtualBox (sin probar), el bloqueo real y la recuperación en Rocky (sin probar) quedan sin comprobar; si hace falta mostrarlo en clase, conviene probarlo antes en una VM con instantánea. Una regla de SSH solo para la red interna (<code>192.168.50.0/24</code>) dejaría afuera a quien entra por la NAT (sin probar, sale de lo que muestra <code>who</code>). En un servidor real no hay consola de VirtualBox; muchos proveedores en la nube dan una consola web.</p>
+</aside>
+</section>
+
+<section id="que_pasa_al_reiniciar" data-state="no_footer"><h3>Qué pasa al reiniciar</h3>
+<div class="slide-copy"><p>Lo que no se guardó se pierde. Las dos herramientas guardan distinto.</p></div>
+<div class="slide-copy"><p>Debian, después de reiniciar con ufw activo y las reglas de 22 y 80:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ systemctl is-enabled ufw
+enabled
+$ sudo ufw status verbose
+Status: active
+...</code></pre>
+<div class="slide-copy"><p>Rocky: lo permanente vuelve y lo que estaba solo en ejecución se pierde.</p></div>
+<table class="compact-table">
+<thead>
+<tr>
+<th></th>
+<th>En ejecución</th>
+<th>Permanente</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Antes</td>
+<td>servicio <code>http</code></td>
+<td>puerto <code>8080/tcp</code></td>
+</tr>
+<tr>
+<td>Después</td>
+<td>puerto <code>8080/tcp</code></td>
+<td>puerto <code>8080/tcp</code></td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><p>El firewall y el servicio se guardan por separado: nginx no arrancó solo hasta que lo habilitamos con <code>systemctl enable</code>.</p></div>
+<aside class="notes"><p>Debian de <code>debian-reinicio-2026-11-26.txt</code>: <code>ufw status verbose</code> mostró <code>Status: active</code> con las reglas de 22 y 80 y sus pares <code>(v6)</code> (recortado a la primera línea). Antes del reinicio, con el firewall activado a mano, <code>systemctl is-active ufw</code> decía <code>inactive</code>; después, <code>active</code>. Puede confundir a quien mire <code>systemctl</code> y no <code>ufw status</code>. En Debian, <code>nginx</code> se habilita solo al instalarlo; la dirección de <code>enp0s8</code> se perdió porque se había puesto con <code>ip</code>: no es del firewall, pero explica por qué en el laboratorio hay que volver a ponerla después de reiniciar. Rocky de <code>rocky-reinicio-2026-11-26.txt</code>: antes del reinicio <code>http</code> solo en ejecución y <code>8080/tcp</code> permanente; la tabla resume las listas de servicios y de puertos. <code>nginx</code> en Rocky se instala <code>disabled</code>: sin <code>systemctl enable nginx</code> no habría arrancado.</p>
+</aside>
+</section>
+
+<section id="nc_probar_un_puerto" data-state="no_footer"><h3>nc: probar un puerto</h3>
+<div class="slide-copy"><p>Probar un firewall es mirarlo desde afuera, como lo ve cualquier otro equipo de la red. Lo más simple es <code>nc</code> (netcat): intenta conectarse a un puerto y dice qué pasó.</p></div>
+<div class="slide-copy"><p>Desde Rocky, contra Debian con ufw activo:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ nc -vz -w 3 debian 22
+Ncat: Connected to 192.168.50.10:22.
+$ nc -vz -w 3 debian 8080
+Ncat: Connection refused.
+$ nc -vz -w 3 debian 8081
+Ncat: TIMEOUT.</code></pre>
+<div class="slide-copy"><ul>
+<li><code>-z</code> solo prueba la conexión, <code>-v</code> muestra el resultado y <code>-w 3</code> espera hasta tres segundos.</li>
+<li><code>Connected</code>: hay un servicio y el firewall lo deja pasar.</li>
+<li><code>Connection refused</code>: rechazo inmediato. El 8080 tiene <code>ufw reject</code>; un puerto sin servicio da lo mismo.</li>
+<li><code>TIMEOUT</code>: nadie contestó. El 8081 no tiene regla y ufw lo descartó.</li>
+</ul></div>
+<aside class="notes"><p>salidas de <code>nc-2026-11-26.txt</code>, recortadas: cada corrida empieza con <code>Ncat: Version 7.92 ( https://nmap.org/ncat )</code>, y la que conecta suma <code>Ncat: 0 bytes sent, 0 bytes received in 0.02 seconds.</code>. Tiempos: 0,022 s el 22, 0,015 s el 8080 (rc 1) y 3,017 s el 8081 (rc 1); el 80 sin regla también dio <code>TIMEOUT</code> a los 3 s, y tras <code>ufw allow 80/tcp</code>, <code>Connected</code>. Con ufw inactivo, el 8080 sin servicio dio <code>Connection refused</code> en 0,021 s. En Rocky no viene <code>nc</code>: se instala con <code>sudo dnf install nmap-ncat</code> (3 paquetes, 856 kB de descarga) y es <code>ncat</code>, del proyecto nmap; si se instala <code>nmap</code>, ya viene. Debian trae de fábrica <code>netcat-traditional</code> 1.10, con otro formato. Desde Debian contra el firewalld de Rocky: <code>rocky [192.168.50.20] 22 (ssh) open</code>, <code>rocky [192.168.50.20] 80 (http) : No route to host</code> (el rechazo de firewalld con ICMP, al instante) y <code>rocky [192.168.50.20] 9090 (?) : Connection refused</code> (permitido y sin servicio). En la prueba, <code>apt install</code> dio 404 hasta correr <code>sudo apt update</code>, porque los índices de la instantánea estaban viejos: dato para el laboratorio.</p>
+</aside>
+</section>
+
+<section id="nmap_que_se_ve_desde_afuera" data-state="no_footer"><h3>nmap: qué se ve desde afuera</h3>
+<div class="slide-copy"><p>nmap es un escáner de puertos libre. Le das un equipo y prueba conectarse a sus puertos, por default a los mil más usados, y te dice cuáles contestan. Lo usan los administradores para revisar sus propios servidores, y también quien busca una puerta abierta para entrar. Por eso solo se usa contra equipos propios.</p></div>
+<div class="slide-copy"><p><code>nc</code> prueba un puerto por vez; nmap prueba muchos de una vez.</p></div>
+<div class="slide-copy"><ul>
+<li><code>ss</code> dice qué escucha, desde adentro.</li>
+<li><code>nmap</code> dice qué contesta, desde afuera.</li>
+</ul></div>
+<div class="slide-copy"><p><code>nmap</code> clasifica cada puerto en tres estados:</p></div>
+<div class="slide-copy"><ul>
+<li><code>open</code>: hay un servicio que contesta.</li>
+<li><code>closed</code>: el equipo contesta, pero ahí no hay servicio.</li>
+<li><code>filtered</code>: no se sabe, porque algo en el camino, un firewall, no deja ver.</li>
+</ul></div>
+<div class="slide-copy"><p>Se instala con <code>sudo apt install nmap</code> en Debian y con <code>sudo dnf install nmap</code> en Rocky.</p></div>
+<aside class="notes"><p>instalaciones probadas (<code>paquetes-2026-11-26.txt</code>): en Debian, <code>nmap</code> 7.95 y 6 paquetes, 6.839 kB de descarga; en Rocky, <code>nmap</code> 7.92 y 4 paquetes, 6,3 MB de descarga. Todos los escaneos de la clase se hicieron dentro de la red interna, desde la otra VM. «Solo contra equipos propios» es advertencia de uso, no una prueba. Nmap (<em>Network Mapper</em>) es software libre, de Gordon Lyon, desde 1997.</p>
+</aside>
+</section>
+
+<section id="nmap_con_reason" data-state="no_footer"><h3>nmap con --reason</h3>
+<div class="slide-copy"><p>Desde Rocky, contra Debian con ufw. El 8080 tiene <code>ufw reject</code> y el 8081 no tiene regla:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo nmap -sS --reason -p 22,80,8080,8081 debian
+PORT     STATE    SERVICE         REASON
+22/tcp   open     ssh             syn-ack ttl 64
+80/tcp   open     http            syn-ack ttl 64
+8080/tcp closed   http-proxy      reset ttl 64
+8081/tcp filtered blackice-icecap no-response</code></pre>
+<div class="slide-copy"><ul>
+<li><code>reset</code>: el equipo contestó que no. Se ve igual que un puerto sin servicio.</li>
+<li><code>no-response</code>: nadie contestó. El firewall descartó.</li>
+</ul></div>
+<div class="slide-copy"><p>Contra Rocky, con nginx escuchando en el 80 sin abrir:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo nmap -sS -p 80 --reason rocky
+80/tcp filtered http    admin-prohibited ttl 64</code></pre>
+<div class="slide-copy"><p>Hay un servicio y sale <code>filtered</code>: el firewall no lo deja ver.</p></div>
+<aside class="notes"><p>primera salida de <code>debian-servicio-web-2026-11-26.txt</code> (paso 6), recortada: faltan las líneas <code>Starting Nmap</code>, <code>Nmap scan report</code>, <code>Host is up</code>, <code>MAC Address</code> y <code>Nmap done</code>. La segunda es de <code>rocky-servicio-web-2026-11-26.txt</code>, también recortada: se dejó la línea del puerto y el encabezado de columnas se omitió. Con <code>sudo</code>, <code>-sS</code> es el escaneo por omisión; con <code>-sT</code> salieron los mismos estados, con <code>conn-refused</code> como motivo del <code>closed</code>. En Rocky, el 8080 (sin servicio) también sale <code>filtered</code> y no <code>closed</code>: firewalld rechaza todo lo no permitido con un ICMP, y <code>nmap</code> lo toma como filtrado; el rechazo de ufw (<code>reset</code>) y el de firewalld (ICMP) son distintos. El 9090, permitido y sin servicio, es el único <code>closed</code> en Rocky. Un escaneo largo es en sí una pista de que algo descarta: sin ufw, los mil puertos se escanearon en 0,08 s; con ufw y solo el 22, en 6,55 s (<code>Not shown: 999 filtered tcp ports (no-response)</code>). <code>nmap -sU</code> y <code>nmap -6</code> no se probaron (sin probar). Para el laboratorio, la trampa «Host seems down» (ya no es diapositiva), <code>debian-servicio-web-2026-11-26.txt</code> (pasos 2 y 2b), salidas recortadas: faltan las líneas <code>Starting Nmap</code>, <code>Nmap scan report</code>, <code>Host is up</code> y <code>Nmap done</code>. Con ufw activo y sin regla para el 80, desde Rocky, <code>nmap -p 22,80,8080 debian</code> dio <code>Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn</code>; con <code>nmap -Pn -p 22,80,8080 debian</code>, el 22 <code>open ssh</code>, el 80 <code>filtered http</code> y el 8080 <code>filtered http-proxy</code>. <code>nmap</code> dijo que el equipo no estaba y sí estaba (el 22 aparece abierto). Sin <code>sudo</code>, <code>nmap</code> decide si un equipo existe intentando conectarse al 80 y al 443; si el firewall los descarta, concluye que no hay nadie. Se resuelve con <code>-Pn</code> o con <code>sudo nmap</code>. El <code>ping -c 2 debian</code> del mismo paso contestó. Con <code>sudo nmap</code> el escaneo corrió, porque descubre el equipo por ARP en la misma red; con <code>ufw allow 80/tcp</code>, el <code>nmap</code> sin privilegios volvió a ver el equipo. La explicación del 80 y el 443 sale de la documentación de nmap: lo que se vio es el comportamiento. La misma nota apareció contra Rocky, sin <code>sudo</code> y sin <code>-Pn</code> (tardó 0,02 s; <code>rocky-servicio-web-2026-11-26.txt</code>). Es lo primero que van a encontrar los alumnos en el laboratorio.</p>
+</aside>
+</section>
+
+<section id="puertos_de_los_servicios_del_curso" data-state="no_footer"><h3>Puertos de los servicios del curso</h3>
+<div class="slide-copy"><p>Para abrir algo hay que saber qué puerto usa:</p></div>
+<table class="compact-table">
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Puerto</th>
+<th>Dónde lo vimos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSH</td>
+<td>22/tcp</td>
+<td>clase 18</td>
+</tr>
+<tr>
+<td>Web (nginx)</td>
+<td>80/tcp</td>
+<td>clase 18</td>
+</tr>
+<tr>
+<td>Web de prueba</td>
+<td>8080/tcp</td>
+<td>Laboratorio 19.2</td>
+</tr>
+<tr>
+<td>DNS (BIND)</td>
+<td>53, TCP y UDP</td>
+<td>clase 19</td>
+</tr>
+<tr>
+<td>NFS versión 4</td>
+<td>2049/tcp</td>
+<td>clase 21</td>
+</tr>
+<tr>
+<td>Samba</td>
+<td>445/tcp</td>
+<td>clase 21</td>
+</tr>
+<tr>
+<td>Cockpit</td>
+<td>9090/tcp</td>
+<td>clase 18</td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><p>Con el número alcanza en las dos herramientas: <code>sudo ufw allow 80/tcp</code> y <code>sudo firewall-cmd --add-port=80/tcp</code>.</p></div>
+<div class="slide-copy"><p>Se abre solo lo que el servidor realmente use. Los <a href="clase17.html#/puertos">puertos</a> ya los vimos en la clase 17.</p></div>
+<aside class="notes"><p>los puertos salen de las clases anteriores. De la tabla se probaron el 22 (<code>allow ssh</code> se resolvió a <code>22/tcp</code>), el 80 (ufw con <code>allow 80/tcp</code>, firewalld con el servicio <code>http</code>) y el 8080 (<code>ufw reject</code> y <code>firewall-cmd --add-port=8080/tcp</code>). La forma <code>ufw allow N/tcp</code> y <code>firewall-cmd --add-port=N/tcp</code> se probó con 80 y 8080; con 53, 2049 y 445 no se corrió (sin probar). Los nombres de servicio de firewalld (<code>dns</code>, <code>nfs</code>, <code>samba</code>) y el contenido de los perfiles de ufw <code>DNS</code>, <code>NFS</code> y <code>CIFS</code> no se miraron, por eso no figuran en la tabla (sin probar). Samba usa además 139/tcp y UDP 137 y 138 para NetBIOS. NFS v3, que necesita más puertos, es la razón de que la clase 21 use v4. Sin práctica de todos los servicios.</p>
+</aside>
+</section>
+
+<section id="consultas_2" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso de lo que vimos desde la mitad de la clase:</p></div>
+<div class="slide-copy"><ul>
+<li>firewalld: zonas, servicios y puertos, y lo que trae de fábrica la zona <code>public</code></li>
+<li>En ejecución frente a permanente, <code>--reload</code> y el 8080 del Laboratorio 19.2</li>
+<li>El orden para no quedarse afuera, y la sesión nueva</li>
+<li>Lo que ufw y firewalld conservan al reiniciar</li>
+<li>Probar un puerto con <code>nc</code>, y los estados <code>open</code>, <code>closed</code> y <code>filtered</code> con <code>nmap --reason</code></li>
+<li>Los puertos de los servicios del curso</li>
+</ul></div>
+</section>
+
+</section>
+
+<section>
+<section id="cierre" data-state="customevent"><h2>Cierre</h2>
+
+</section>
+
+
+<section id="resumen" data-state="no_footer"><h3>Resumen</h3>
+<div class="slide-copy"><ul>
+<li>Un firewall de host decide por dirección, puerto y protocolo qué conexiones entran. No arregla un servicio mal configurado.</li>
+<li>Las reglas se leen en orden y, si ninguna coincide, manda la regla por default.</li>
+<li>Descartar deja esperando (<code>curl</code> tarda, <code>nmap</code> dice <code>filtered</code>); rechazar contesta al instante.</li>
+<li>nftables corre por debajo: lo leemos con <code>nft list</code>. iptables es la sintaxis vieja que todavía se encuentra.</li>
+<li>ufw en Debian: <code>default deny incoming</code>, <code>allow ssh</code> antes de <code>enable</code>, <code>status verbose</code> y <code>delete</code>. <code>limit</code> frena intentos repetidos.</li>
+<li>firewalld en Rocky: zonas, servicios y puertos. Sin <code>--permanent</code>, la regla se pierde con <code>--reload</code> o al reiniciar.</li>
+<li>Para no quedarse afuera: SSH primero, una sesión nueva como prueba y la consola de VirtualBox como salida.</li>
+<li><code>nmap</code> mira desde afuera: <code>open</code>, <code>closed</code> y <code>filtered</code> dicen qué contesta, y <code>--reason</code> dice por qué.</li>
+</ul></div>
+</section>
+
+</section>
+
+<section>
+<!-- SECCIÓN LABS/PRÁCTICA -->
+
+<section id="labs" data-state="hide_footer" data-transition="slide" data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain"><h2>Actividades prácticas y laboratorios</h2></section>
+
+<section id="labs_clase" data-state="no_footer"><h3>Actividad práctica: Laboratorios 21.1 y 21.2</h3>
+<div class="slide-copy"><p>Los dos laboratorios arman la red interna entre las dos VM y prueban el firewall desde la otra:</p></div>
+<div class="slide-copy"><ul>
+<li>Laboratorio 21.1, ufw: nginx en Debian, la regla por default, SSH primero, abrir el 80 y comparar descartar y rechazar con <code>nc</code> y <code>nmap</code> desde Rocky.</li>
+<li>Laboratorio 21.2, firewalld: nginx en Rocky, abrir <code>http</code> en ejecución, ver cómo se pierde con <code>--reload</code> y dejarlo permanente, con <code>nc</code> desde Debian.</li>
+</ul></div>
+<div class="slide-copy"><p><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab21/lab21.1.md" target="_blank" rel="noopener noreferrer">Laboratorio 21.1: firewall con ufw</a></p></div>
+<div class="slide-copy"><p><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab21/lab21.2.md" target="_blank" rel="noopener noreferrer">Laboratorio 21.2: firewall con firewalld</a></p></div>
+<aside class="notes"><p>los laboratorios están escritos y probados en las VM el 2026-11-26 (<code>clases/clase22/validacion-laboratorio.md</code>); los enlaces funcionan cuando se haga el push de <code>linux410-labs</code>. Cada uno se puede hacer sin el otro: solo suponen la Debian con SSH del Laboratorio 3 y la OVA de Rocky, y arman la red interna a mano. En Debian hay que correr <code>sudo apt update</code> antes de instalar. En Rocky, <code>firewall-cmd</code> va siempre con <code>sudo</code>. La numeración sigue la de los laboratorios, que va una atrás de la de las clases.</p>
+</aside>
+</section>
+
+<section id="referencias" data-state="no_footer"><h3>Referencias</h3>
+<div class="slide-copy"><ul>
+<li>Ayuda local: <code>man ufw</code>, <code>man firewall-cmd</code>, <code>man nft</code>, <code>man iptables</code>, <code>man nc</code>, <code>man nmap</code>.</li>
+</ul></div>
+<aside class="notes"><p>solo nombres de páginas man; no se comprobó en las VM que estén instaladas ni se verificó ninguna dirección web. Si se quieren enlaces, hay que comprobarlos antes (como se hizo con las referencias de la clase 21).</p>
+</aside>
+</section>
+
+</section>
+
+            <section id="fin" data-state="hide_footer" data-transition="slide"
+                data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain">
+                <a href="index.html"><img src="img/logos/idep_logo.png" width="40%" height="40%" alt="Volver al índice del curso"></a>
+            </section>
+
+        </div>
+    </div>
+
+    <footer>
+        <div id="logos-footer" class="footer">
+            <span class="element"><img src="img/logos/cfl_logo.png" class="foot-image" alt="CFL 410"></span>
+            <span class="element"><img src="img/logos/IDEPInformaticaLogo.png" class="foot-image-idep-info" alt="IDEP Informática"></span>
+            <span class="element"><img src="img/logos/ate_logo.svg" class="foot-image" alt="ATE"></span>
+        </div>
+
+        <script>
+            window.addEventListener("load", function () {
+                var revealDiv = document.querySelector("body div.reveal");
+                var footer = document.getElementById("logos-footer");
+                revealDiv.appendChild(footer);
+            });
+        </script>
+    </footer>
+
+    <script src="dist/reveal.js"></script>
+    <script src="dist/plugin/notes.js"></script>
+    <script src="dist/plugin/markdown.js"></script>
+    <script src="dist/plugin/highlight.js"></script>
+    <script src="dist/plugin/zoom.js"></script>
+    <script src="dist/plugin/search.js"></script>
+    <script src="plugin/copycode/copycode.js"></script>
+    <script src="js/clipboard.js"></script>
+
+    <script src="https://multiplex.up.railway.app/socket.io/socket.io.js"></script>
+
+    <script>
+        Reveal.on('customevent', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.display = "table";
+            element.style.opacity = "40%";
+        });
+
+        Reveal.on('hide_footer', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.display = "table";
+            element.style.opacity = "0%";
+        });
+
+        Reveal.on('no_footer', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.opacity = "15%";
+        });
+
+        Reveal.initialize({
+            hash: true,
+
+            copycode: {
+                button: "hover",
+                display: "icons",
+                text: {
+                    copy: "Copiar",
+                    copied: "¡Copiado!"
+                },
+                plaintextonly: true,
+                timeout: 1000,
+                style: {
+                    copybg: "gray",
+                    copiedbg: "green",
+                    copycolor: "black",
+                    copiedcolor: "white",
+                    copyborder: "",
+                    copiedborder: "",
+                    scale: 1,
+                    offset: 0,
+                    radius: 0.2
+                },
+                tooltip: true,
+                iconsvg: {
+                    copy: '',
+                    copied: ''
+                },
+                cssautoload: true,
+                csspath: "",
+                clipboardjspath: ""
+            },
+
+            multiplex: {
+                 secret: null,
+                 id: '8b1d92493d0c9afc5781252bb1e76a52d4f4145c49dbfd1ac71243f50b311a6e',
+                 url: 'https://multiplex.up.railway.app'
+            },
+
+            plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealZoom, RevealSearch, CopyCode]
+        });
+
+        (function () {
+            const toggle = document.getElementById('themeToggle');
+            const iconSun = document.getElementById('iconSun');
+            const iconMoon = document.getElementById('iconMoon');
+            const html = document.documentElement;
+            const lightGradient = 'radial-gradient(#ffffff, #dcffdc)';
+            const darkGradient = 'radial-gradient(#1a1a2e, #16213e)';
+
+            function setTheme(isDark) {
+                if (isDark) {
+                    html.classList.add('dark-theme');
+                    iconSun.classList.remove('visible');
+                    iconSun.classList.add('hidden');
+                    iconMoon.classList.remove('hidden');
+                    iconMoon.classList.add('visible');
+                } else {
+                    html.classList.remove('dark-theme');
+                    iconSun.classList.remove('hidden');
+                    iconSun.classList.add('visible');
+                    iconMoon.classList.remove('visible');
+                    iconMoon.classList.add('hidden');
+                }
+
+                document.querySelectorAll('.reveal .slides section[data-background-gradient]').forEach(function (section) {
+                    section.setAttribute('data-background-gradient', isDark ? darkGradient : lightGradient);
+                });
+
+                if (typeof Reveal !== 'undefined' && typeof Reveal.sync === 'function' && typeof Reveal.isReady === 'function' && Reveal.isReady()) {
+                    Reveal.sync();
+                }
+
+                localStorage.setItem('reveal-theme', isDark ? 'dark' : 'light');
+            }
+
+            var saved = localStorage.getItem('reveal-theme');
+            if (saved === 'dark') {
+                setTheme(true);
+            }
+
+            toggle.addEventListener('click', function () {
+                var isDark = !html.classList.contains('dark-theme');
+                setTheme(isDark);
+            });
+        })();
+    </script>
+
+    <script src="https://multiplex.up.railway.app/client.js"></script>
+</body>
+
+</html>
