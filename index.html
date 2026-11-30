@@ -61,25 +61,16 @@
 		<div class="course-layout">
 			<div class="course-sidebar">
 				<section aria-labelledby="featuredLabel">
-					<a href="clase22.html" class="featured-class" id="featuredClass">
+					<a href="clase23.html" class="featured-class" id="featuredClass">
 						<span class="eyebrow" id="featuredLabel">Última clase disponible</span>
-						<div class="featured-number" aria-hidden="true" id="featuredNumber">22</div>
+						<div class="featured-number" aria-hidden="true" id="featuredNumber">23</div>
 						<div class="featured-copy">
-							<h1 id="featuredTitle">Firewall</h1>
-							<p id="featuredDescription">Qué decide un firewall y la diferencia entre descartar y rechazar, nftables e iptables por debajo, ufw en Debian y firewalld en Rocky, cómo no quedarse afuera y mirar el resultado desde otra VM con nc y nmap</p>
+							<h1 id="featuredTitle">Hardening y VPN con WireGuard</h1>
+							<p id="featuredDescription">La lista de revisión de un servidor: qué escucha, cuentas y privilegios, sshd y firewall, fail2ban y lynis, herramientas de auditoría, Snort y honeypots. Después una VPN con WireGuard entre las dos VM, y el puerto 51820 en el firewall</p>
 							<span class="featured-action">Abrir clase <span aria-hidden="true">→</span></span>
 						</div>
 					</a>
 				</section>
-
-				<aside class="upcoming-preview" aria-labelledby="upcomingTitle">
-					<div class="upcoming-number" aria-hidden="true" id="upcomingNumber">23</div>
-					<div class="upcoming-copy">
-						<span class="status-badge">Próximamente</span>
-						<h2 id="upcomingTitle">Hardening</h2>
-						<p>Revisar un servidor con una lista propia, medir su estado con una herramienta de auditoría y corregir lo que se encuentre.</p>
-					</div>
-				</aside>
 			</div>
 
 			<section class="course-route" aria-labelledby="routeTitle">
@@ -349,11 +340,20 @@
 						<strong>Módulo 3</strong>
 						<small>Seguridad Informática sobre Servidores GNU/Linux</small>
 					</span>
-					<span class="module-count">1 de 2 clases</span>
+					<span class="module-count">2 de 2 clases</span>
 				</summary>
 
 				<div class="module-classes">
-					<p>Firewall y hardening del servidor, antes del trabajo práctico final. Las clases se publican a medida que se dictan.</p>
+					<p>Firewall, hardening y VPN con WireGuard, antes del trabajo práctico final. Las clases se publican a medida que se dictan.</p>
+					<a href="clase23.html" class="route-card" data-class="23" data-status="available"
+                        data-title="Hardening y VPN con WireGuard"
+                        data-description="La lista de revisión de un servidor: qué escucha, cuentas y privilegios, sshd y firewall, fail2ban y lynis, herramientas de auditoría, Snort y honeypots. Después una VPN con WireGuard entre las dos VM, y el puerto 51820 en el firewall">
+                        <span class="route-number">23</span>
+                        <span class="route-copy"><strong>Hardening y VPN con WireGuard</strong>
+                            <small>La lista de revisión de un servidor: qué escucha, cuentas y privilegios, sshd y firewall, fail2ban y lynis, herramientas de auditoría, Snort y honeypots. Después una VPN con WireGuard entre las dos VM, y el puerto 51820 en el firewall</small></span>
+                        <span class="route-status" data-route-status>Última</span>
+                        <span class="route-arrow" aria-hidden="true">→</span>
+                    </a>
 					<a href="clase22.html" class="route-card" data-class="22" data-status="available"
                         data-title="Firewall"
                         data-description="Qué decide un firewall y la diferencia entre descartar y rechazar, nftables e iptables por debajo, ufw en Debian y firewalld en Rocky, cómo no quedarse afuera y mirar el resultado desde otra VM con nc y nmap">
@@ -414,7 +414,6 @@
 			document.getElementById('featuredNumber').textContent = String(latestClass.dataset.class).padStart(2, '0');
 			document.getElementById('featuredTitle').textContent = latestClass.dataset.title;
 			document.getElementById('featuredDescription').textContent = latestClass.dataset.description;
-			document.getElementById('upcomingNumber').textContent = String(Number(latestClass.dataset.class) + 1).padStart(2, '0');
 		})();
 	</script>
 </body>

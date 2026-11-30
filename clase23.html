@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Administración de servidores GNU/Linux - CFL 410 - Clase 23</title>
+    <link rel="icon" type="image/x-icon" href="/img/logos/tux.svg">
+
+    <link rel="stylesheet" href="dist/reset.css">
+    <link rel="stylesheet" href="dist/reveal.css">
+    <link rel="stylesheet" href="dist/theme/white.css">
+    <link rel="stylesheet" href="dist/plugin/highlight/monokai.css">
+    <link rel="stylesheet" href="css/egg.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+        .theme-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            background: rgba(128, 128, 128, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(128, 128, 128, 0.3);
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .theme-toggle .icon {
+            width: 22px;
+            height: 22px;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+        }
+
+        .theme-toggle .icon-sun {
+            color: #f59e0b;
+        }
+
+        .theme-toggle .icon-moon {
+            color: #6366f1;
+        }
+
+        .theme-toggle .icon.hidden {
+            transform: rotate(90deg) scale(0);
+            opacity: 0;
+            position: absolute;
+        }
+
+        .theme-toggle .icon.visible {
+            transform: rotate(0deg) scale(1);
+            opacity: 1;
+        }
+
+        .reveal .compact-table {
+            width: 92%;
+            font-size: 70%;
+        }
+
+        .reveal .very-compact-table {
+            width: 94%;
+            font-size: 62%;
+        }
+
+        .reveal .two-columns {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .reveal .two-columns > * {
+            flex: 1;
+        }
+
+        .reveal .meme-image {
+            max-height: 47vh;
+            width: auto;
+            border-radius: 0.35rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reveal .meme-answer {
+            margin: 0.22rem 0;
+            font-size: 58%;
+            line-height: 1.15;
+        }
+
+        .reveal .terminal-screenshot {
+            max-height: 57vh;
+            width: auto;
+            border-radius: 0.35rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reveal .shortcut-screenshot {
+            width: 96%;
+            height: auto;
+            margin: 1rem auto;
+            border-radius: 0.25rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .reveal .screenshot-column {
+            max-width: 52%;
+        }
+
+        html.print-pdf .theme-toggle,
+        html.reveal-print .theme-toggle {
+            display: none !important;
+        }
+
+        @media print {
+            .theme-toggle {
+                display: none !important;
+            }
+        }
+
+        html.dark-theme {
+            --r-background-color: #1a1a2e !important;
+            --r-main-color: #e0e0e0 !important;
+            --r-heading-color: #f0f0f0 !important;
+            --r-link-color: #64b5f6 !important;
+            --r-link-color-dark: #42a5f5 !important;
+            --r-link-color-hover: #90caf9 !important;
+            --r-selection-background-color: #64b5f6 !important;
+            --r-selection-color: #1a1a2e !important;
+        }
+
+        html.dark-theme .reveal-viewport {
+            background: #1a1a2e !important;
+            background-color: #1a1a2e !important;
+        }
+
+        html.dark-theme .reveal {
+            color: #e0e0e0 !important;
+        }
+
+        html.dark-theme .reveal h1,
+        html.dark-theme .reveal h2,
+        html.dark-theme .reveal h3,
+        html.dark-theme .reveal h4,
+        html.dark-theme .reveal h5,
+        html.dark-theme .reveal h6 {
+            color: #f0f0f0 !important;
+        }
+
+        html.dark-theme .reveal a {
+            color: #64b5f6 !important;
+        }
+
+        html.dark-theme .reveal a:hover {
+            color: #90caf9 !important;
+        }
+
+        html.dark-theme .reveal .slides section[data-background-gradient] {
+            color: #f0f0f0 !important;
+        }
+
+        html.dark-theme .theme-toggle {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        html.dark-theme .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .reveal .slide-copy { font-size: 60%; line-height: 1.3; }
+        .reveal .slide-copy p { margin: 0.6em 0; }
+        .reveal .slide-copy blockquote { width: 92%; }
+        .reveal .slide-copy ul, .reveal .slide-copy ol { margin-bottom: 0.4em; }
+        .reveal .slide-copy code { white-space: nowrap; }
+        .reveal .account-table th, .reveal .account-table td { padding: 0.22em 0.45em; }
+
+        /* Clase 12: tablas y bloques de código (base de la clase 11). */
+        .reveal .compact-table { width: 94%; font-size: 60%; line-height: 1.18; margin: 0.3em auto; }
+        .reveal .compact-table th, .reveal .compact-table td { padding: 0.18em 0.4em; }
+        .reveal .compact-table code { white-space: nowrap; }
+        /* El botón de copiar se ubica en la esquina de .codeblock: el contenedor
+           tiene que medir lo mismo que el bloque para que el botón quede adentro. */
+        .reveal pre { width: 92%; font-size: 50%; margin: 0.4em auto; }
+        .reveal pre code { max-height: none; }
+        .reveal .codeblock { width: 92%; margin: 0.4em auto; }
+        .reveal .codeblock > pre { width: 100%; margin: 0; }
+        .reveal .codeblock > button { transform: scale(0.75); transform-origin: top right; }
+        .reveal .salida-nota { font-size: 80%; opacity: 0.7; margin: 0.1em 0 !important; }
+        .reveal .slide-copy ul ul { margin-top: 0.1em; }
+        #labs_clase h3 { font-size: 1.05em; }
+        /* Margen para que el botón de copiar no tape el final de las líneas. */
+        .reveal .codeblock > pre > code { padding-right: 2.6em; }
+        /* Salidas con líneas largas: letra más chica. */
+        #enlace_simbolico pre { font-size: 45%; }
+        /* Portada: repartir el título en dos líneas parejas. */
+        #inicio h4 { text-wrap: balance; }
+        #discos_fisicos .compact-table td:first-child { white-space: nowrap; }
+        #inicio h4 { text-wrap: balance; }
+        #labs_clase h3 { font-size: 1.05em; }
+
+/* Logo IDEP de la última diapositiva: es negro, se invierte en modo oscuro. */
+html.dark-theme #fin img { filter: invert(1); }
+        /* Clase 22: las salidas largas pasan a la línea siguiente en vez de mostrar barra. */
+        .reveal pre code.text { white-space: pre-wrap; }
+        /* Diagramas SVG con versión clara y oscura (como en las clases 13, 18 y 19). */
+        .reveal img.diagrama { display: block; margin: 0.3em auto; max-height: 52vh; width: auto; max-width: 96%; }
+        .reveal img.diagrama.tema-oscuro { display: none; }
+        html.dark-theme .reveal img.diagrama.tema-claro { display: none; }
+        html.dark-theme .reveal img.diagrama.tema-oscuro { display: block; }
+        /* Clase 23: títulos largos en una línea (letra más chica). */
+        #labs_clase h3 { font-size: 0.85em; }
+        /* Clase 23: direcciones largas que pasan a la línea siguiente. */
+        #referencias a, #ipsec_openvpn_y_wireguard a { overflow-wrap: anywhere; }
+    </style>
+</head>
+
+<body>
+    <button class="theme-toggle" id="themeToggle" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+        <svg class="icon icon-sun visible" id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="icon icon-moon hidden" id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+    </button>
+
+    <div class="reveal">
+        <div class="slides">
+
+
+
+
+<section>
+<section id="inicio" data-state="customevent" data-transition="slide" data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain"><h3>Administración de servidores GNU/Linux</h3><h4>Clase 23: Hardening y VPN con WireGuard</h4><small><p>Módulo 3: Seguridad Informática sobre Servidores GNU/Linux. Última clase del curso.</p></small></section>
+<!-- Borrador del 2026-11-29; todavía no pasó al HTML ni lo revisó el docente. El alcance está en el [plan](plan.md) y el repaso conceptual, en el [apunte docente](material-docente.md). Cada separador horizontal inicia una diapositiva y las notas docentes no se proyectan. Las salidas son reales y salen de las VM del curso (Debian 13 y Rocky Linux 9.8, con la red interna armada a mano: Debian 192.168.50.10 y Rocky 192.168.50.20), registradas el 2026-11-29 en la carpeta [validacion](validacion/): [hardening de Debian](validacion/debian-hardening-2026-11-29.txt), [servicios que se apagan](validacion/debian-servicio-apagar-2026-11-29.txt), [lynis](validacion/debian-lynis-2026-11-29.txt), [hardening de Rocky](validacion/rocky-hardening-2026-11-29.txt), [fail2ban](validacion/fail2ban-2026-11-29.txt), [paquetes de WireGuard](validacion/wireguard-paquetes-2026-11-29.txt), [túnel](validacion/wireguard-tunel-2026-11-29.txt), [firewall y túnel](validacion/wireguard-firewall-2026-11-29.txt) y [reinicio](validacion/wireguard-reinicio-2026-11-29.txt). Las salidas recortadas llevan `...` o la nota lo aclara. SELinux y AppArmor solo se nombran en «Qué es hacer hardening», y las actualizaciones y el reinicio pendiente no van, por decisión del docente del 2026-11-29. La clase tiene 35 diapositivas. Los tres laboratorios todavía no existen y sus enlaces son previstos. Faltan los PDF y las imágenes: el diagrama de WireGuard va en texto y se marca qué mostraría una imagen. -->
+
+<section id="index" data-state="no_footer"><h3>Temas de la clase 23</h3>
+<div class="slide-copy"><ul>
+<li><a href="#/hardening">Hardening: la lista de revisión de un servidor</a></li>
+<li><a href="#/que_escucha_y_que_arranca_solo">Qué escucha, cuentas, firewall y registros</a></li>
+<li><a href="#/fail2ban_que_hace">fail2ban: banear a quien insiste</a></li>
+<li><a href="#/lynis_y_las_guias"><code>lynis</code>, las guías y las herramientas de auditoría</a></li>
+<li><a href="#/vpn">Qué resuelve una VPN y por qué WireGuard</a></li>
+<li><a href="#/como_funciona_wireguard">Configurar WireGuard entre las dos VM</a></li>
+<li><a href="#/firewall_y_vpn_el_51820">Firewall y VPN: el puerto 51820</a></li>
+<li><a href="#/labs_clase">Actividades prácticas y laboratorios</a></li>
+</ul><p><a href="?print-pdf">Exportar a PDF</a></p></div>
+</section>
+
+<section id="objetivos_de_la_clase" data-state="no_footer"><h3>Objetivos de la clase</h3>
+<div class="slide-copy"><p>Al finalizar vas a poder:</p></div>
+<div class="slide-copy"><ul>
+<li>Revisar un servidor con las cinco preguntas de hardening y corregir lo que sobra.</li>
+<li>Comprobar cómo quedó sshd y quién tiene privilegios.</li>
+<li>Explicar qué hace fail2ban, ver un ban y desbanear sin quedarte afuera.</li>
+<li>Armar un túnel WireGuard entre dos equipos y comprobarlo con <code>wg show</code>.</li>
+<li>Abrir en el firewall el puerto que necesita la VPN.</li>
+</ul></div>
+</section>
+
+<section id="lo_que_ya_vimos" data-state="no_footer"><h3>Lo que ya vimos</h3>
+<div class="slide-copy"><ul>
+<li><a href="clase8.html#/menor_privilegio">Clase 8</a>: usuarios, grupos, <code>sudo</code> y el menor privilegio.</li>
+<li><a href="clase9.html#/permisos_en_un_archivo">Clase 9</a>: permisos, y la <a href="clase9.html#/umask_decidir_como_nacen_los_archivos">umask</a>.</li>
+<li><a href="clase10.html#/revision_minima_de_un_servidor">Clase 10</a>: la revisión mínima de un servidor.</li>
+<li><a href="clase14.html#/journalctl">Clase 14</a>: <code>journalctl</code>.</li>
+<li><a href="clase17.html#/que_servicios_escuchan">Clase 17</a>: <code>ss</code> y qué servicios escuchan.</li>
+<li><a href="clase18.html#/hardening_de_sshd">Clase 18</a>: hardening de sshd, y los <a href="clase18.html#/tuneles_ssh">túneles SSH</a>.</li>
+<li><a href="clase22.html#/que_hace_un_firewall">Clase 22</a>: firewall, regla por default, ufw y firewalld.</li>
+</ul></div>
+<aside class="notes"><p>todas las anclas con <code>#/</code> se comprobaron con grep como <code>id</code> de <code>&lt;section&gt;</code> en <code>linux410/clase8.html</code>, <code>clase9.html</code>, <code>clase10.html</code>, <code>clase14.html</code>, <code>clase17.html</code>, <code>clase18.html</code> y <code>clase22.html</code> (el 2026-11-29). La clase 12 se enlaza más adelante. Esta es la última clase de contenido; después viene el TP final del 2026-12-04. Cada tema arranca con la idea y después van los comandos. SUID y las opciones de montaje (<code>noexec</code>, <code>nosuid</code>, <code>nodev</code>) quedan fuera, por acuerdo.</p>
+</aside>
+</section>
+
+
+</section>
+
+<section>
+<section id="hardening" data-state="customevent"><h2>Hardening</h2>
+
+</section>
+
+<section id="que_es_hacer_hardening" data-state="no_footer"><h3>Qué es hacer hardening</h3>
+<div class="slide-copy"><p>Hardening es achicar lo que un atacante puede aprovechar en un equipo y dejar el resto bajo control. Se apoya en tres ideas que ya usamos:</p></div>
+<div class="slide-copy"><ul>
+<li>Superficie de ataque chica: cada servicio que escucha es una puerta.</li>
+<li>Menor privilegio: cada servicio con su usuario.</li>
+<li>Capas: si una falla, ayuda la que sigue. El firewall de la clase 22 es una. SELinux en Rocky y AppArmor en Debian son otra: limitan qué puede hacer cada programa, más allá de los permisos.</li>
+</ul></div>
+<div class="slide-copy"><p>Se revisa cada tanto y después de cada cambio importante. La lista son las cinco preguntas de siempre:</p></div>
+<div class="slide-copy"><ol>
+<li>¿Con qué usuario corre el servicio?</li>
+<li>¿En qué interfaz y puerto escucha?</li>
+<li>¿Qué permisos tienen sus archivos y directorios?</li>
+<li>¿Qué registra, y dónde?</li>
+<li>¿Quién puede llegar hasta él?</li>
+</ol></div>
+<aside class="notes"><p>las cinco preguntas se aplicaron a sshd en la clase 18 y a BIND en la clase 19, y son las del TP final. En la clase 22 la quinta se respondió con el firewall; hoy se recorre la lista sobre el sistema entero. Una lista de hardening nunca es completa: las guías largas tienen cientos de ítems y no todos aplican. Se pide el criterio y los comandos que lo sostienen. Errores frecuentes: pensar que hardening es instalar un producto, y endurecer sin poder volver atrás (antes de tocar sshd o el firewall, una segunda sesión abierta o la consola de VirtualBox; la <a href="clase12.html#/probar_antes_de_reiniciar">clase 12</a> tiene la misma idea para <code>fstab</code>). SELinux y AppArmor solo se nombran: Rocky trae SELinux en modo <code>Enforcing</code> (<code>getenforce</code>) y no se apaga cuando algo falla; en la Debian de servidor AppArmor está activo pero no confina ningún proceso, ni siquiera sshd, así que no hay que prometerlo. El detalle y las demostraciones probadas están en el apunte, tema 9. Del apunte, tema 1.</p>
+</aside>
+</section>
+
+<section id="que_escucha_y_que_arranca_solo" data-state="no_footer"><h3>Qué escucha y qué arranca solo</h3>
+<div class="slide-copy"><p>Dos listas distintas. Lo que escucha ahora es la superficie visible. Lo que arranca solo es lo que va a escuchar mañana.</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo ss -tulpn
+Netid State  Local Address:Port  Process
+udp   UNCONN 10.0.2.15:68        users:(("dhcpcd",pid=863,fd=3))
+tcp   LISTEN 0.0.0.0:22          users:(("sshd",pid=748,fd=6))
+tcp   LISTEN [::]:22             users:(("sshd",pid=748,fd=7))
+$ systemctl list-unit-files --type=service --state=enabled</code></pre>
+<div class="slide-copy"><p>La Debian de fábrica tiene 16 servicios habilitados. Los que no usamos se apagan, como en la <a href="clase17.html#/que_servicios_escuchan">clase 17</a>.</p></div>
+<aside class="notes"><p><code>ss</code> de <code>debian-hardening-2026-11-29.txt</code>, recortado: se sacaron las columnas <code>Recv-Q</code>, <code>Send-Q</code> y <code>Peer Address</code>, y las líneas UDP 546 de IPv6. La lista de habilitados da 16 unidades en Debian y 24 en Rocky (<code>rocky-hardening-2026-11-29.txt</code>); no se proyecta entera. En Rocky, <code>ss</code> muestra <code>sshd</code> en el 22 y <code>chronyd</code> solo en <code>127.0.0.1</code> y <code>[::1]</code>. Un servicio habilitado no siempre está activo: <code>bluetooth.service</code> está <code>enabled</code> e <code>inactive</code> en las dos VM, porque la unidad exige <code>/sys/class/bluetooth</code>. Sirve para explicar <code>is-enabled</code> frente a <code>is-active</code>. Errores frecuentes: mirar solo <code>ss</code> y olvidarse de lo habilitado, apagar sin saber qué hace (antes <code>systemctl status</code> y <code>man</code>) y creer que <code>disable</code> baja el servicio (sin <code>--now</code> sigue hasta el próximo reinicio).</p>
+</aside>
+</section>
+
+<section id="apagar_lo_que_no_se_usa" data-state="no_footer"><h3>Apagar lo que no se usa</h3>
+<div class="slide-copy"><p>En la Debian de la VM corre <code>wpa_supplicant</code>, el servicio del wifi, y la VM no tiene placa wifi:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo systemctl disable --now wpa_supplicant</code></pre>
+<div class="slide-copy"><p><code>disable</code> quita el arranque, <code>--now</code> además lo baja. Los servicios en ejecución pasaron de 10 a 9 y la red siguió andando. Para deshacerlo: <code>sudo systemctl enable --now wpa_supplicant</code>.</p></div>
+<div class="slide-copy"><p>En una notebook con wifi, esto cortaría la conexión. Apagar depende de lo que hace la máquina.</p></div>
+<aside class="notes"><p>de <code>debian-servicio-apagar-2026-11-29.txt</code>: tras el <code>disable --now</code>, <code>is-enabled</code> dice <code>disabled</code>, <code>is-active</code> dice <code>inactive</code>, <code>ps -C wpa_supplicant</code> no muestra procesos y <code>ping</code> a <code>10.0.2.2</code> contesta. No se muestran esas salidas en la diapositiva. Alternativa para el laboratorio: instalar <code>avahi-daemon</code>, que escucha UDP 5353, y apagarlo con <code>sudo systemctl disable --now avahi-daemon.service avahi-daemon.socket</code>; imprime un aviso (<code>Disabling 'avahi-daemon.service', but its triggering units are still active</code>), termina con código 1 y el servicio queda apagado igual. Si se pasa solo el <code>.service</code>, el socket lo vuelve a levantar (aviso sin probar por separado). <code>mask</code> impide que otro servicio lo arranque (de la documentación de <code>systemctl(1)</code>, sin probar).</p>
+</aside>
+</section>
+
+<section id="un_modulo_que_no_se_usa_copy_fail" data-state="no_footer"><h3>Un módulo que no se usa: Copy Fail</h3>
+<div class="slide-copy"><p>En abril de 2026 se publicó Copy Fail (CVE-2026-31431). Un usuario común podía hacerse root aprovechando <code>algif_aead</code>, un módulo del kernel que en un servidor casi no se usa. Hasta que salió el kernel corregido, la mitigación fue no dejar que se cargue:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ echo "install algif_aead /bin/false" \
+  | sudo tee /etc/modprobe.d/copyfail.conf
+$ sudo modprobe algif_aead
+modprobe: ERROR: Error running install command '/bin/false' for module algif_aead: retcode 1</code></pre>
+<div class="slide-copy"><p>Es la misma idea que con los servicios, aplicada a un módulo del kernel. El arreglo definitivo fue actualizar el kernel, y el de nuestras VM ya lo trae. Más detalle en <a href="https://copy.fail/" target="_blank" rel="noopener noreferrer">copy.fail</a>.</p></div>
+<aside class="notes"><p>pedido del docente el 2026-11-29. Salidas de <code>validacion/copyfail-2026-11-29.txt</code>, en Debian 13: <code>algif_aead</code> es un módulo (<code>CONFIG_CRYPTO_USER_API_AEAD=m</code>) y no está cargado; con el archivo puesto, <code>modprobe -n -v algif_aead</code> muestra <code>install /bin/false</code> y <code>modprobe</code> falla con código 1 (la salida sigue con <code>could not insert 'algif_aead': Invalid argument</code>). El archivo se borró enseguida. Si el módulo ya estaba cargado, se descarga con <code>sudo rmmod algif_aead</code> o se reinicia. En Rocky 9 el código viene compilado dentro del kernel (<code>filename: (builtin)</code>), así que <code>modprobe.d</code> no sirve: la mitigación publicada para RHEL era el parámetro de arranque <code>initcall_blacklist=algif_aead_init</code> (guía de UW-Madison, sin probar). Los dos kernels de las instantáneas traen el arreglo en su changelog: Debian 6.12.113 («Revert to operating out-of-place (CVE-2026-31431)») y Rocky 5.14.0-687. Qué es: el módulo da acceso desde programas comunes a funciones de cifrado del kernel (interfaz <code>AF_ALG</code>); el ataque escribía 4 bytes en la caché de un archivo legible, por ejemplo un binario con setuid, sin tocar el disco. Afecta a kernels desde el 4.17 y se publicó el 2026-04-29 (CERT/CC VU#260001, <a href="https://kb.cert.org/vuls/id/260001" target="_blank" rel="noopener noreferrer">https://kb.cert.org/vuls/id/260001</a>). CERT advierte que bloquearlo puede afectar a programas que usen <code>AF_ALG</code>; que casi no se use en un servidor es criterio del docente, y las fuentes no dan ejemplos de quién lo usa.</p>
+</aside>
+</section>
+
+<section id="ssh_comprobar_como_quedo" data-state="no_footer"><h3>SSH: comprobar cómo quedó</h3>
+<div class="slide-copy"><p>La receta ya la hicimos en la <a href="clase18.html#/hardening_de_sshd">clase 18</a>. Acá solo se comprueba. <code>sshd -T</code> muestra la configuración que está en uso, no lo que dice el archivo:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo sshd -T | grep -E 'permitrootlogin|passwordauthentication|port '
+port 22
+permitrootlogin without-password
+passwordauthentication yes</code></pre>
+<div class="slide-copy"><p>Es la configuración de fábrica. <code>without-password</code> es el nombre viejo de <code>prohibit-password</code>: root no entra con contraseña.</p></div>
+<div class="slide-copy"><p>Con el hardening de la clase 18 tendría que decir <code>permitrootlogin no</code> y <code>passwordauthentication no</code>.</p></div>
+<aside class="notes"><p>salida de <code>debian-hardening-2026-11-29.txt</code> (la de Rocky es igual, <code>rocky-hardening-2026-11-29.txt</code>). En Debian, <code>sshd_config</code> no define esas dos opciones y <code>sshd_config.d/</code> está vacía: el valor sale de los defaults compilados. Con <code>/etc/ssh/sshd_config.d/10-hardening.conf</code> (<code>PermitRootLogin no</code> y <code>PasswordAuthentication no</code>) <code>sshd -t</code> dio <code>sshd-t-ok</code> y <code>sshd -T</code> mostró los dos en <code>no</code>; se borró el archivo y volvió lo anterior. No se recargó el servicio ni se probó una conexión. Cuidado: apagar <code>PasswordAuthentication</code> deja afuera a quien todavía no copió su clave; el orden es el de la clase 18 (clave probada en otra sesión, <code>sshd -t</code>, recargar). Errores frecuentes: mirar el archivo y no <code>sshd -T</code> (un <code>Include</code> o una opción duplicada cambian el resultado), recargar sin <code>sshd -t</code> y creer que cambiar el puerto protege (solo baja el ruido de los escaneos; criterio general, sin probar).</p>
+</aside>
+</section>
+
+<section id="cuentas_y_privilegios" data-state="no_footer"><h3>Cuentas y privilegios</h3>
+<div class="slide-copy"><p>Cada cuenta es una puerta más. Se mira quién tiene shell, quién puede ser administrador y qué quedó de usos anteriores:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ getent passwd | awk -F: '$7 !~ /(nologin|false|sync)$/'
+root:x:0:0:root:/root:/bin/bash
+cristian:x:1000:1000:cristian,,,:/home/cristian:/bin/bash
+$ getent group sudo
+sudo:x:27:cristian
+$ sudo passwd -S root
+root L 2026-08-27 0 99999 7 -1</code></pre>
+<div class="slide-copy"><p><code>L</code> es contraseña bloqueada. En Rocky el grupo es <code>wheel</code>. <code>chage -l</code> muestra si la contraseña caduca (la <a href="clase8.html#/repaso_root_y_sudo">clase 8</a> lo explica).</p></div>
+<aside class="notes"><p>de <code>debian-hardening-2026-11-29.txt</code>, recortada: en la VM de pruebas había otras dos cuentas con shell, <code>ana</code> y <code>bruno</code>, restos del Laboratorio 7; en la VM de cada alumno la lista depende de lo que haya hecho. El filtro saca también <code>sync</code>, una cuenta histórica cuya «shell» es <code>/bin/sync</code>: no abre sesión, solo vacía los búferes al disco. Sin <code>|sync</code> en el filtro aparece en la lista. En Rocky, <code>getent group wheel</code> dio <code>wheel:x:10:usuario</code>, <code>passwd -S root</code> dio <code>LK</code> (bloqueada) y <code>usuario</code> dio <code>PS</code>. <code>chage -l cristian</code>: la contraseña nunca caduca; <code>lynis</code> lo sugiere revisar (<code>AUTH-9286</code>). En la VM de pruebas hay un <code>/etc/sudoers.d/90-pruebas</code> con <code>NOPASSWD: ALL</code> que los alumnos no tienen: no mostrar en pantalla sin aclararlo. Bloquear una cuenta: <code>sudo passwd -l cuenta</code> (de la documentación, <code>passwd(1)</code>, sin probar). <code>passwd -l</code> no necesariamente impide entrar por SSH con clave (sin probar): para cerrar del todo hay que cambiar la shell o sacar la clave de <code>authorized_keys</code>. Error frecuente: confundir una cuenta de servicio con una de persona.</p>
+</aside>
+</section>
+
+<section id="firewall_y_registros" data-state="no_footer"><h3>Firewall y registros</h3>
+<div class="slide-copy"><p>Firewall: regla por default restrictiva y solo lo necesario abierto. Está en la <a href="clase22.html#/que_hace_un_firewall">clase 22</a>; acá solo se comprueba con <code>sudo ufw status verbose</code> en Debian y <code>sudo firewall-cmd --list-all</code> en Rocky.</p></div>
+<div class="slide-copy"><p>Registros: un ataque deja rastros. En Debian 13 el registro de SSH está en el journal (<a href="clase14.html#/journalctl">clase 14</a>):</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo journalctl -u ssh
+...
+sshd-session[83636]: Failed password for cristian from
+192.168.50.20 port 55530 ssh2
+...</code></pre>
+<div class="slide-copy"><p>La pregunta es qué intentos fallidos hubo y de dónde vinieron.</p></div>
+<aside class="notes"><p>línea de <code>fail2ban-2026-11-29.txt</code> (<code>journalctl -u ssh</code>), recortada: sin la fecha ni el nombre del equipo, y partida en dos renglones para la diapositiva. El servicio se llama <code>ssh</code> en Debian y <code>sshd</code> en Rocky. Debian 13 no tiene <code>/var/log/auth.log</code> y <code>rsyslog</code> está inactivo. Rocky tiene <code>rsyslog</code> y <code>auditd</code> activos, con <code>/var/log/audit/audit.log</code>. Lo que bloquea ufw queda como <code>[UFW BLOCK]</code> en <code>journalctl -k</code>. En la Debian de partida no hay ufw ni reglas (<code>nft list ruleset</code> imprime 0 líneas); <code>lynis</code> lo marca como advertencia <code>FIRE-4512</code>. En Rocky, <code>firewalld</code> está activo con la zona <code>public</code>. Errores frecuentes: buscar <code>/var/log/auth.log</code> en Debian 13 y filtrar por <code>-u sshd</code> en Debian.</p>
+</aside>
+</section>
+
+<section id="fail2ban_que_hace" data-state="no_footer"><h3>fail2ban: qué hace</h3>
+<div class="slide-copy"><p>Una contraseña débil se prueba muchas veces. fail2ban lee el registro, cuenta los fallos por dirección y, pasado un límite, banea esa dirección en el firewall por un tiempo. Tres piezas:</p></div>
+<div class="slide-copy"><ul>
+<li>Jaula (<em>jail</em>): qué servicio se vigila y con qué límites. La de SSH se llama <code>sshd</code>.</li>
+<li>Filtro: la expresión que reconoce un fallo en el registro.</li>
+<li>Acción: qué se hace con la dirección. En Debian 13 escribe en nftables:</li>
+</ul></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>tcp dport 22 ip saddr @addr-set-sshd
+    reject with icmp port-unreachable</code></pre>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo apt install fail2ban</code></pre>
+<div class="slide-copy"><p>Con instalarlo ya anda: la jaula <code>sshd</code> viene activa. No reemplaza a las claves de la clase 18; frena a quien insiste.</p></div>
+<aside class="notes"><p>de <code>fail2ban-2026-11-29.txt</code>. Versión <code>1.1.0-8</code>, 16 paquetes, 1.861 kB de descarga. La jaula <code>sshd</code> viene activa por <code>/etc/fail2ban/jail.d/defaults-debian.conf</code>: <code>backend = systemd</code> (Debian 13 no tiene <code>auth.log</code>) y <code>banaction = nftables</code>. La regla de la diapositiva es del <code>nft list ruleset</code> con un ban: una tabla propia <code>inet f2b-table</code>, prioridad <code>-1</code>, recortada a una línea de la cadena <code>f2b-chain</code>. Convive con ufw y también anda sin ufw. El rechazo es con <code>reject</code>, como en la clase 22: desde afuera se ve <code>Connection refused</code>, no un timeout. fail2ban se había nombrado junto a <code>ufw limit</code> en la clase 22. Rocky: no está en los repositorios base; con <code>epel-release</code> aparece <code>fail2ban</code> 1.1.0-6.el9 con <code>fail2ban-firewalld</code>. No se instaló ni se probó en Rocky (sin probar). Errores frecuentes: creer que protege una contraseña como <code>1234</code> (frena la fuerza bruta lenta), y mirar <code>fail2ban-client status</code> en lugar de <code>status sshd</code>.</p>
+</aside>
+</section>
+
+<section id="fail2ban_jail_local" data-state="no_footer"><h3>fail2ban: jail.local</h3>
+<div class="slide-copy"><p>Los valores de fábrica no se tocan: se escriben en <code>jail.local</code>.</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ cat /etc/fail2ban/jail.local
+[sshd]
+enabled = true
+maxretry = 3
+findtime = 10m
+bantime = 5m
+ignoreip = 127.0.0.1/8 ::1
+$ sudo fail2ban-client -t
+OK: configuration test is successful
+$ sudo systemctl restart fail2ban</code></pre>
+<div class="slide-copy"><ul>
+<li><code>maxretry</code>: fallos permitidos.</li>
+<li><code>findtime</code>: la ventana en la que se cuentan.</li>
+<li><code>bantime</code>: cuánto dura el ban.</li>
+<li><code>ignoreip</code>: direcciones que nunca se banean.</li>
+</ul></div>
+<div class="slide-copy"><p>Nunca pruebes desde la laptop: con la NAT de VirtualBox todo llega desde <code>10.0.2.2</code> y te banearías la única entrada. Ver el ban y desbanear queda para el laboratorio.</p></div>
+<aside class="notes"><p>de <code>fail2ban-2026-11-29.txt</code>. De fábrica, <code>jail.conf</code> trae <code>maxretry = 5</code>, <code>findtime = 10m</code> y <code>bantime = 10m</code>; con este <code>jail.local</code>, <code>fail2ban-client get sshd maxretry</code>, <code>bantime</code> y <code>findtime</code> devolvieron <code>3</code>, <code>300</code> y <code>600</code> (segundos). <code>jail.conf</code> no se edita porque un paquete puede pisarlo. La acción en uso se ve con <code>fail2ban-client get sshd actions</code> (<code>nftables</code>); <code>get sshd banaction</code> no existe. En la VM de pruebas el archivo se creó con <code>tee</code>; en la diapositiva se muestra con <code>cat</code>. La diapositiva «fail2ban: ver el ban y desbanear» salió el 2026-11-30 y quedó para el Laboratorio 22.3. Lo que decía su nota: de <code>fail2ban-2026-11-29.txt</code>, con los espacios de las tabulaciones reducidos. Una sola orden <code>ssh cristian@192.168.50.10</code> con la contraseña equivocada tres veces ya banea: <code>NumberOfPasswordPrompts</code> es 3 y <code>maxretry</code> es 3. El ban aparece uno o dos segundos después del tercer fallo; en <code>/var/log/fail2ban.log</code>, <code>NOTICE [sshd] Ban 192.168.50.20</code>. Desde Rocky: <code>Connection refused</code> al instante en el 22, y <code>ping</code> sigue contestando (el ban es solo del puerto 22). <code>unbanip</code> imprimió <code>1</code>; <code>Currently banned</code> volvió a 0 y <code>Total banned</code> queda. Con <code>bantime</code> de 1 minuto, el <code>Unban</code> llegó a los 60 segundos. Con <code>fail2ban-client set sshd addignoreip 192.168.50.0/24</code>, cinco fallos desde Rocky no banearon (<code>Ignore 192.168.50.20 by ip</code>): sirve para la red de administración y, en el laboratorio, hay que sacarla para ver el ban (<code>delignoreip</code>). Baneo de <code>10.0.2.2</code> y recuperación por la consola de VirtualBox: no se probó, se evitó a propósito (sin probar). Para atacar desde Rocky sin escribir tres veces la contraseña, <code>sshpass</code> (en AppStream, 27 kB). Error frecuente: editar <code>jail.conf</code> en lugar de <code>jail.local</code>, y poner <code>bantime</code> o <code>findtime</code> tan chicos que el ban no llega a aplicarse.</p>
+</aside>
+</section>
+
+<section id="lynis_y_las_guias" data-state="no_footer"><h3>lynis y las guías</h3>
+<div class="slide-copy"><p><code>lynis</code> es una auditoría automática: recorre el sistema y deja un índice y una lista de sugerencias. No arregla nada.</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo lynis audit system --quick
+  Hardening index : 63 [############        ]
+  Tests performed : 256
+  Warnings (4):
+  Suggestions (48):
+  * Consider hardening SSH configuration [SSH-7408]
+  * Consider using a tool to automatically apply upgrades [PKGS-7420]
+  * Install fail2ban to automatically ban hosts ... [DEB-0880]</code></pre>
+<div class="slide-copy"><p>El 63 sirve para comparar una corrida con otra del mismo equipo. No es un porcentaje de seguridad. Las guías dicen qué comprobar: los CIS Benchmarks, que tienen una para Debian y otra para Rocky, y la guía «Security hardening» de RHEL 9.</p></div>
+<aside class="notes"><p>de <code>debian-lynis-2026-11-29.txt</code> y <code>debian-lynis-completo-2026-11-29.txt</code>, recortada: las líneas se reordenaron (en la salida real, los totales están en el cierre y las sugerencias, antes), y la tercera sugerencia lleva <code>...</code> en lugar de <code>that commit multiple authentication errors</code>. <code>lynis</code> 3.1.4-1 en el repositorio de Debian, <code>sudo apt install -y lynis</code>; se corre con <code>sudo</code>. Con <code>--quick</code> no pide Enter. Corrido sobre la Debian tal cual viene, con 44 paquetes sin actualizar, sin ufw ni <code>unattended-upgrades</code>. Son 807 líneas. Las cuatro advertencias: <code>PKGS-7392</code>, <code>NETW-2704</code>, <code>NETW-2705</code> y <code>FIRE-4512</code>. Las sugerencias se relacionan con lo visto hoy: SSH (<code>SSH-7408</code>, nueve veces), actualizaciones (<code>PKGS-7392</code>, <code>PKGS-7420</code>), fail2ban (<code>DEB-0880</code>) y cuentas (<code>AUTH-9286</code>, <code>AUTH-9282</code>). Mezcla español (secciones y estados como <code>ENCONTRADO</code>) con inglés (sugerencias). Guías: CIS Benchmarks (<a href="https://www.cisecurity.org/cis-benchmarks" target="_blank" rel="noopener noreferrer">https://www.cisecurity.org/cis-benchmarks</a>) y «Security hardening» de RHEL 9 (<a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/index" target="_blank" rel="noopener noreferrer">https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/index</a>), las dos abiertas en el navegador el 2026-11-29. El «Securing Debian Manual» ya no está en debian.org (la dirección da 404), por eso salió. Error frecuente: correr <code>lynis</code> para llegar a 100 o aplicar sugerencias sin entender qué hacen. En Rocky no se corrió.</p>
+</aside>
+</section>
+
+<section id="herramientas_de_auditoria" data-state="no_footer"><h3>Mirar como un atacante</h3>
+<div class="slide-copy"><p><code>lynis</code> revisa desde adentro. Para ver lo que ve un atacante se usan herramientas que prueban el equipo desde la red:</p></div>
+<div class="slide-copy"><ul>
+<li><a href="https://gitlab.com/kalilinux" target="_blank" rel="noopener noreferrer">Kali Linux</a>: una distribución basada en Debian, armada para pruebas de penetración. Trae <code>nmap</code> y Metasploit instalados.</li>
+<li><a href="https://github.com/greenbone/openvas-scanner" target="_blank" rel="noopener noreferrer">OpenVAS</a> (Greenbone): escanea un equipo por la red y lista las vulnerabilidades conocidas de lo que encuentra. En Kali se instala con <code>sudo apt install gvm</code>.</li>
+<li><a href="https://github.com/rapid7/metasploit-framework" target="_blank" rel="noopener noreferrer">Metasploit</a>: una colección de exploits conocidos. Sirve para comprobar si una vulnerabilidad se puede aprovechar de verdad.</li>
+</ul></div>
+<div class="slide-copy"><p>Se usan solo contra equipos propios o con autorización por escrito.</p></div>
+<div class="slide-copy"><p><small>Fuentes: <a href="https://www.kali.org/tools/" target="_blank" rel="noopener noreferrer">kali.org/tools</a>, <a href="https://gitlab.com/kalilinux" target="_blank" rel="noopener noreferrer">gitlab.com/kalilinux</a>, <a href="https://github.com/greenbone/openvas-scanner" target="_blank" rel="noopener noreferrer">github.com/greenbone/openvas-scanner</a> y <a href="https://github.com/rapid7/metasploit-framework" target="_blank" rel="noopener noreferrer">github.com/rapid7/metasploit-framework</a>.</small></p></div>
+<aside class="notes"><p>pedido del docente el 2026-11-30; sin práctica ni prueba en las VM. Datos de las páginas de herramientas de Kali (<a href="https://www.kali.org/tools/">kali.org/tools</a>), revisadas el 2026-11-30: <code>metasploit-framework</code> y <code>nmap</code> están en el metapaquete <code>default</code>; <code>gvm</code> (Greenbone Vulnerability Management, el nombre actual de OpenVAS; la página dice que antes se llamaba así) está en los metapaquetes <code>everything</code> y <code>vulnerability</code>, no en la instalación por default, y se prepara con <code>sudo gvm-setup</code> después del <code>apt install</code>. <code>nmap</code> ya lo vieron en la clase 22. Lo de la autorización: entrar o probar un sistema ajeno sin permiso es delito en Argentina (Ley 26.388 de delitos informáticos, que incorporó el acceso indebido al Código Penal). Repositorios: Kali se desarrolla en GitLab (<code>gitlab.com/kalilinux</code>; la organización de GitHub no tiene repositorios públicos), OpenVAS en <code>github.com/greenbone/openvas-scanner</code> y Metasploit en <code>github.com/rapid7/metasploit-framework</code>. Si preguntan por la diferencia: OpenVAS compara versiones y respuestas contra una base de vulnerabilidades y no ataca; Metasploit ejecuta el ataque.</p>
+</aside>
+</section>
+
+<section id="snort_un_ids" data-state="no_footer"><h3>Snort: detectar ataques en la red</h3>
+<div class="slide-copy"><p><a href="https://github.com/snort3/snort3" target="_blank" rel="noopener noreferrer">Snort</a> es un IPS (<em>Intrusion Prevention System</em>) de código abierto. Usa reglas que describen actividad maliciosa en la red, busca los paquetes que coinciden y genera alertas. Puesto en línea con el tráfico, también los frena. Además sirve para capturar paquetes, como <code>tcpdump</code>, y para registrarlos.</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>alert icmp any any -&gt; $HOME_NET any (msg:"Ping"; sid:1000001;)</code></pre>
+<div class="slide-copy"><ul>
+<li>El firewall decide por dirección y puerto.</li>
+<li>fail2ban lee los registros de un servicio y banea.</li>
+<li>Snort mira el contenido de los paquetes.</li>
+<li><a href="https://github.com/crowdsecurity/crowdsec" target="_blank" rel="noopener noreferrer">CrowdSec</a> lee los registros como fail2ban y comparte con otros servidores las direcciones que atacan.</li>
+</ul></div>
+<div class="slide-copy"><p><small>Fuentes: <a href="https://www.snort.org/" target="_blank" rel="noopener noreferrer">snort.org</a> («What is Snort?»), <a href="https://github.com/snort3/snort3" target="_blank" rel="noopener noreferrer">github.com/snort3/snort3</a> y <a href="https://github.com/crowdsecurity/crowdsec" target="_blank" rel="noopener noreferrer">github.com/crowdsecurity/crowdsec</a>.</small></p></div>
+<aside class="notes"><p>pedido del docente el 2026-11-30; conceptual, sin práctica ni prueba en las VM. La regla avisa cada vez que llega un ping a la red propia: acción (<code>alert</code>), protocolo, origen, flecha, destino y, entre paréntesis, el mensaje y el identificador (los <code>sid</code> propios empiezan en 1000000). Es el ejemplo clásico de la documentación de Snort, recortado. No se probó en esta preparación. La descripción resume el apartado «What is Snort?» de <a href="https://www.snort.org/">snort.org</a> (leído el 2026-11-30): el IPS de código abierto más usado, con reglas que definen actividad maliciosa y generan alertas; puede ir <em>inline</em> para frenar los paquetes; tres usos: capturador de paquetes como tcpdump, registrador de paquetes y sistema completo de prevención de intrusos. Las reglas vienen en dos conjuntos: el «Community Ruleset», libre, y el «Subscriber Ruleset» de Cisco Talos. Hoy es de Cisco y la versión actual es Snort 3. Debian 13 no trae Snort en sus repositorios (packages.debian.org da error para <code>snort</code> en trixie); trae Suricata (<code>suricata</code> 7.0.10), otro IDS/IPS con reglas de formato parecido. En Kali está en los repositorios (<code>sudo apt install snort</code>), fuera de la instalación por default. Genera muchas alertas: el trabajo está en ajustar las reglas para que avise lo que importa. CrowdSec (agregado a pedido del docente el 2026-11-30): su repositorio se describe como IDS/IPS, WAF y detección de bots de código abierto, con una lista de bloqueo de IP armada entre todos; como fail2ban, analiza registros, y el bloqueo lo hace un componente aparte (los <em>bouncers</em>). No se probó. Repositorios: Snort 3 en <code>github.com/snort3/snort3</code> y CrowdSec en <code>github.com/crowdsecurity/crowdsec</code>.</p>
+</aside>
+</section>
+
+<section id="honeypot" data-state="no_footer"><h3>Honeypot: una trampa a la vista</h3>
+<div class="slide-copy"><p>Un honeypot es un servicio falso que parece real. Nadie legítimo tendría que conectarse, así que todo lo que llega es un escaneo o un ataque, y queda registrado qué intentó hacer.</p></div>
+<div class="slide-copy"><p><a href="https://github.com/cowrie/cowrie" target="_blank" rel="noopener noreferrer">Cowrie</a> simula un servidor SSH. El atacante «entra» a una shell falsa y Cowrie anota los usuarios, las contraseñas y los comandos que probó. Se levanta con Docker:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ docker run -p 2222:2222 cowrie/cowrie:latest
+$ ssh -p 2222 root@localhost</code></pre>
+<div class="slide-copy"><p>Más completos: <a href="https://github.com/thinkst/opencanary" target="_blank" rel="noopener noreferrer">OpenCanary</a> y <a href="https://github.com/telekom-security/tpotce" target="_blank" rel="noopener noreferrer">T-Pot</a>.</p></div>
+<div class="slide-copy"><p><small>Fuentes: <a href="https://github.com/cowrie/cowrie" target="_blank" rel="noopener noreferrer">github.com/cowrie/cowrie</a> (README), <a href="https://github.com/thinkst/opencanary" target="_blank" rel="noopener noreferrer">github.com/thinkst/opencanary</a> y <a href="https://github.com/telekom-security/tpotce" target="_blank" rel="noopener noreferrer">github.com/telekom-security/tpotce</a>.</small></p></div>
+<aside class="notes"><p>pedido del docente el 2026-11-30; sin práctica ni prueba en las VM. Los dos comandos son los del README de Cowrie (<code>github.com/cowrie/cowrie</code>, revisado el 2026-11-30), que propone Docker o <code>pip</code> como las formas más fáciles de un primer honeypot. Docker lo vieron en la clase 20. El 2222 es dentro de la VM y no choca con el reenvío de VirtualBox, que lleva el 2222 de la anfitriona al 22 de la Debian; para probarlo desde la anfitriona habría que agregar otro reenvío. Cowrie también simula Telnet. OpenCanary (Thinkst) imita varios servicios y avisa cuando alguien los toca; T-Pot (Deutsche Telekom) junta muchos honeypots con paneles, y es pesado. Cuidados si preguntan: un honeypot es un servicio más expuesto, así que va aislado y nunca en el mismo equipo que algo que importa; y no reemplaza a nada de lo anterior, sirve para enterarse de qué se intenta. Se relaciona con CrowdSec: las direcciones que caen en un honeypot son buenas candidatas a una lista de bloqueo.</p>
+</aside>
+</section>
+
+<section id="consultas" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso del bloque de hardening:</p></div>
+<div class="slide-copy"><ul>
+<li>Las cinco preguntas como lista de revisión</li>
+<li><code>ss -tulpn</code>, servicios habilitados y <code>disable --now</code></li>
+<li><code>sshd -T</code> frente al archivo de configuración</li>
+<li>Cuentas con shell, <code>sudo</code> o <code>wheel</code></li>
+<li>Firewall y registros</li>
+<li>fail2ban: jaula, filtro, acción y <code>jail.local</code></li>
+<li><code>lynis</code> y las guías</li>
+<li>Kali, OpenVAS, Metasploit, Snort y los honeypots</li>
+</ul></div>
+</section>
+
+
+</section>
+
+<section>
+<section id="vpn" data-state="customevent"><h2>VPN con WireGuard</h2>
+
+</section>
+
+<section id="que_resuelve_una_vpn" data-state="no_footer"><h3>Qué resuelve una VPN</h3>
+<div class="slide-copy"><p>Una VPN (red privada virtual) hace que dos equipos separados por una red que no controlamos se comporten como si estuvieran en la misma red privada. El tráfico va cifrado y cada extremo tiene una dirección de esa red.</p></div>
+<div class="slide-copy"><p>Usos:</p></div>
+<div class="slide-copy"><ul>
+<li>Acceso remoto: una persona entra desde su casa a la red de la oficina.</li>
+<li>Sitio a sitio: se unen dos redes, por ejemplo dos oficinas.</li>
+<li>Enmascarar la IP: el tráfico sale a Internet por el servidor de la VPN, y los sitios ven la dirección de ese servidor en lugar de la nuestra. Así uno aparece conectado desde otro lugar, incluso desde otro país. Es lo que venden las VPN comerciales.</li>
+</ul></div>
+<div class="slide-copy"><p>Con las dos VM: la Debian tiene nginx y no queremos publicarlo en la red interna. Con la VPN, solo quien tiene una clave autorizada llega a <code>10.8.0.1:80</code>.</p></div>
+<aside class="notes"><p>conceptual, sin comandos; del apunte, tema 11. El ejemplo es el del Laboratorio 22.2. El tercer uso lo pidió el docente el 2026-11-29. Para que el servidor de la VPN saque todo el tráfico a Internet, el cliente usa <code>AllowedIPs = 0.0.0.0/0</code> y el servidor necesita reenvío de IP (<code>net.ipv4.ip_forward</code>) y NAT. En el curso no se arma. Si preguntan, el sitio de destino ve la IP del servidor de la VPN, pero el proveedor de la VPN ve todo el tráfico que pasa por él. La red <code>10.8.0.0/24</code> es una elección del curso: sirve cualquier rango privado que no choque con las redes de los extremos.</p>
+</aside>
+</section>
+
+<section id="tunel_ssh_y_vpn" data-state="no_footer"><h3>Túnel SSH y VPN</h3>
+<div class="slide-copy"><p>El túnel <code>ssh -L</code> de la <a href="clase18.html#/tuneles_ssh">clase 18</a> lleva un puerto TCP de un lado al otro. Un puerto por túnel, y cada programa tiene que apuntar a <code>localhost:puerto</code>.</p></div>
+<div class="slide-copy"><p>Una VPN agrega una interfaz de red (<code>wg0</code>) con su dirección. Cualquier programa que mande tráfico a esa red lo hace por la interfaz, sin saber que hay un túnel, y sirve para TCP, UDP e ICMP.</p></div>
+<div class="slide-copy"><ul>
+<li>El túnel SSH conecta un puerto con un puerto.</li>
+<li>La VPN conecta una red con otra.</li>
+</ul></div>
+<aside class="notes"><p>del apunte, tema 12. Se vio con <code>ping</code> y <code>curl</code> sin configurar nada en esos programas (<code>wireguard-tunel-2026-11-29.txt</code>). La VPN estaba en la clase 18 y salió del curso el 2026-11-03; el docente la volvió a incluir el 2026-11-29.</p>
+</aside>
+</section>
+
+<section id="ipsec_openvpn_y_wireguard" data-state="no_footer"><h3>IPsec, OpenVPN y WireGuard</h3>
+<table class="compact-table">
+<thead>
+<tr>
+<th></th>
+<th>IPsec</th>
+<th>OpenVPN</th>
+<th>WireGuard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dónde corre</td>
+<td>kernel</td>
+<td>espacio de usuario</td>
+<td>kernel</td>
+</tr>
+<tr>
+<td>Transporte</td>
+<td>ESP y UDP 500/4500</td>
+<td>UDP o TCP</td>
+<td>UDP</td>
+</tr>
+<tr>
+<td>Configuración</td>
+<td>extensa</td>
+<td>media</td>
+<td>chica</td>
+</tr>
+<tr>
+<td>Autenticación</td>
+<td>certificados o secretos</td>
+<td>certificados</td>
+<td>par de claves</td>
+</tr>
+</tbody>
+</table>
+<div class="slide-copy"><p>Usamos WireGuard porque:</p></div>
+<div class="slide-copy"><ul>
+<li>está en el kernel de Debian y de Rocky;</li>
+<li>la configuración es un archivo corto por equipo;</li>
+<li>las claves son un par por equipo, parecido a SSH.</li>
+</ul></div>
+<aside class="notes"><p>la tabla es de la documentación y es una simplificación; no se probó IPsec ni OpenVPN (fuentes: <a href="https://docs.strongswan.org" target="_blank" rel="noopener noreferrer">https://docs.strongswan.org</a>, <a href="https://openvpn.net/community-resources/" target="_blank" rel="noopener noreferrer">https://openvpn.net/community-resources/</a> y <a href="https://www.wireguard.com" target="_blank" rel="noopener noreferrer">https://www.wireguard.com</a>). Lo comprobado de WireGuard (<code>wireguard-paquetes-2026-11-29.txt</code>): <code>modinfo wireguard</code> muestra <code>wireguard.ko.xz</code> en Debian 13 (kernel 6.12) y en Rocky 9.8 (kernel 5.14, versión 1.0.0). El módulo no está cargado hasta que se crea la interfaz: <code>lsmod | grep wireguard</code> dio vacío antes y listó el módulo después de <code>wg-quick up</code>. <code>modinfo</code> sin <code>sudo</code> da «orden no encontrada» (vive en <code>/usr/sbin</code>). Todo se instala con <code>wireguard-tools</code>, que trae <code>wg</code> y <code>wg-quick</code>.</p>
+</aside>
+</section>
+
+<section id="como_funciona_wireguard" data-state="no_footer"><h3>Cómo funciona WireGuard</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>Debian (servidor)                           Rocky (cliente)
+enp0s8 192.168.50.10     &lt;-- UDP 51820 --&gt;  enp0s8 192.168.50.20
+wg0    10.8.0.1/24                          wg0    10.8.0.2/24
+clave privada + pública                     clave privada + pública</code></pre>
+<div class="slide-copy"><ul>
+<li><code>wg0</code>: una placa de red virtual con su dirección. Lo que va a <code>10.8.0.0/24</code> pasa por ella.</li>
+<li>Cada equipo tiene una clave privada, que no sale de ahí, y una pública, que se copia al otro.</li>
+<li>Los dos extremos son <em>peers</em>: cada uno lista al otro por su clave pública. El que espera hace de servidor (la Debian) y el que inicia, de cliente (la Rocky).</li>
+</ul></div>
+<aside class="notes"><p>imagen posible, sin hacer: un dibujo con las dos VM, la red interna <code>192.168.50.0/24</code> por debajo y <code>wg0</code> por encima, con una flecha de la Rocky a la Debian marcada «UDP 51820, cifrado», y las claves a cada lado (privada adentro, pública copiada al otro). El diagrama de texto es del apunte, tema 14. En el protocolo no hay servidor ni cliente: en el laboratorio la Debian espera y la Rocky inicia. Detalle: la interfaz se crea con <code>ip link add wg0 type wireguard</code>. Error frecuente: mezclar la clave privada con la pública del otro equipo; se comprueba con <code>wg show</code>, que en <code>peer:</code> tiene que mostrar la clave pública del otro.</p>
+</aside>
+</section>
+
+<section id="peers_allowedips_y_endpoint" data-state="no_footer"><h3>Peers, AllowedIPs y Endpoint</h3>
+<div class="slide-copy"><p>En cada peer hay tres datos que conviene entender:</p></div>
+<div class="slide-copy"><ul>
+<li><code>AllowedIPs</code>: qué direcciones se mandan por el túnel hacia ese peer y de qué direcciones se acepta tráfico que venga de él.<ul>
+<li>En la Rocky: <code>10.8.0.0/24</code>.</li>
+<li>En la Debian: <code>10.8.0.2/32</code>, solo la de la Rocky.</li>
+</ul></li>
+<li><code>Endpoint</code>: dónde está el otro extremo, <code>192.168.50.10:51820</code>. Hace falta de un solo lado; el que recibe lo aprende del primer paquete.</li>
+<li><code>ListenPort</code>: el puerto UDP donde espera, por convención 51820.</li>
+</ul></div>
+<div class="slide-copy"><p>Un paquete de una clave desconocida o de una dirección fuera de <code>AllowedIPs</code> se descarta sin responder.</p></div>
+<aside class="notes"><p>del apunte, tema 14. A <code>AllowedIPs</code> la documentación lo llama «cryptokey routing» (<a href="https://www.wireguard.com/#cryptokey-routing" target="_blank" rel="noopener noreferrer">https://www.wireguard.com/#cryptokey-routing</a>). Si no hay <code>ListenPort</code>, el puerto se elige al azar: la Rocky mostró <code>60565</code> y en otra corrida <code>56773</code>. <code>ss -ulpn</code> en la Debian muestra el 51820 en <code>0.0.0.0</code> y <code>[::]</code> sin nombre de proceso, porque lo mantiene el kernel. Que un escaneo UDP con <code>nmap -sU</code> no vea respuesta es de la documentación (sin probar). Que WireGuard no manda nada si no hay tráfico es el comportamiento visto: <code>latest handshake</code> envejece (se vieron de 2 a 54 segundos) y se renueva con tráfico; el valor del rekey (2 minutos) es del whitepaper, sin probar.</p>
+</aside>
+</section>
+
+<section id="instalar_y_generar_las_claves" data-state="no_footer"><h3>Instalar y generar las claves</h3>
+<div class="slide-copy"><p>En las dos VM:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo apt install wireguard-tools     (Debian)
+$ sudo dnf install wireguard-tools     (Rocky)</code></pre>
+<div class="slide-copy"><p>Las claves, con <code>umask 077</code> para que la privada nazca legible solo por root (clase 9):</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo sh -c 'umask 077; wg genkey | tee /etc/wireguard/privada.key | wg pubkey &gt; /etc/wireguard/publica.key'
+$ sudo cat /etc/wireguard/publica.key</code></pre>
+<div class="slide-copy"><p>La pública se copia al otro equipo. La privada no se muestra ni se copia.</p></div>
+<aside class="notes"><p>de <code>wireguard-paquetes-2026-11-29.txt</code> y <code>wireguard-tunel-2026-11-29.txt</code>. Debian: <code>wireguard-tools</code> 1.0.20210914-3, un paquete de 84,9 kB. Rocky: <code>1.0.20210914-4.el9</code> en AppStream, 113 k; en la instantánea de 9.8, <code>dnf</code> pidió además <code>systemd-resolved</code> y actualizó cinco paquetes de <code>systemd</code> a la 9.9 (7,3 MB en total, <code>systemd-resolved</code> queda sin habilitar): el alumno puede tardar más y ver paquetes que no esperaba. Resultado: <code>privada.key</code> y <code>publica.key</code> de 45 bytes, modo <code>-rw-------</code>, dueño root; <code>/etc/wireguard</code> es <code>drwx------</code>. Sin la <code>umask</code>, <code>tee</code> crearía la privada legible por todos. Una clave privada impresa o en pantalla compartida se considera comprometida (criterio de seguridad). Las claves de las pruebas eran descartables. Con <code>wg-quick</code> y permisos laxos aparece un aviso <code>world accessible</code> (de la documentación de <code>wg-quick(8)</code>, sin probar).</p>
+</aside>
+</section>
+
+<section id="los_dos_wg0_conf" data-state="no_footer"><h3>Los dos wg0.conf</h3>
+<div class="slide-copy"><p><code>/etc/wireguard/wg0.conf</code> en cada VM, con modo 600:</p></div>
+<div style="display:flex; gap:0.6em;">
+<pre class="codigo_shadow" style="flex:1; margin:0;"><code class="text codigo-redondo" data-trim># Debian: servidor, espera
+[Interface]
+PrivateKey = &lt;privada de Debian&gt;
+Address = 10.8.0.1/24
+ListenPort = 51820
+
+[Peer]
+PublicKey = &lt;pública de Rocky&gt;
+AllowedIPs = 10.8.0.2/32</code></pre>
+<pre class="codigo_shadow" style="flex:1; margin:0;"><code class="text codigo-redondo" data-trim># Rocky: cliente, inicia
+[Interface]
+PrivateKey = &lt;privada de Rocky&gt;
+Address = 10.8.0.2/24
+
+[Peer]
+PublicKey = &lt;pública de Debian&gt;
+Endpoint = 192.168.50.10:51820
+AllowedIPs = 10.8.0.0/24</code></pre>
+</div>
+<div class="slide-copy"><p>La Debian hace de servidor: tiene <code>ListenPort</code> y espera. La Rocky hace de cliente: tiene el <code>Endpoint</code>, la dirección del servidor.</p></div>
+<aside class="notes"><p>las dos diapositivas de <code>wg0.conf</code> se unieron en una el 2026-11-30, para hacer lugar a las de herramientas y Snort. Debian: del apunte, tema 15; el archivo se escribió con <code>umask 077</code>, tomando la clave con <code>$(cat privada.key)</code>, y quedó en modo 600. Sin línea <code>DNS</code>. Pegar la clave pública de un equipo en el otro es lo más fácil de equivocar. Error frecuente: un <code>AllowedIPs</code> equivocado deja el túnel arriba y con <code>handshake</code>, pero sin tráfico. Rocky: del apunte, tema 15. Como cliente, la Rocky no necesita abrir nada en firewalld con la zona <code>public</code> de fábrica: el paquete UDP sale hacia el 51820 de la Debian y las respuestas vuelven como tráfico establecido (<code>wireguard-tunel-2026-11-29.txt</code>).</p>
+</aside>
+</section>
+
+<section id="levantar_el_tunel" data-state="no_footer"><h3>Levantar el túnel</h3>
+<div class="slide-copy"><p>En las dos VM:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo wg-quick up wg0
+[#] ip link add wg0 type wireguard
+[#] wg setconf wg0 /dev/fd/63
+[#] ip -4 address add 10.8.0.1/24 dev wg0
+[#] ip link set mtu 1420 up dev wg0</code></pre>
+<div class="slide-copy"><p>Desde la Rocky, un <code>ping</code> y <code>wg show</code>:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ ping -c 3 10.8.0.1
+$ sudo wg show
+peer: s1asx3pX...Pi4=
+  endpoint: 192.168.50.10:51820
+  allowed ips: 10.8.0.0/24
+  latest handshake: 2 seconds ago
+  transfer: 476 B received, 532 B sent</code></pre>
+<aside class="notes"><p>salidas de <code>wireguard-tunel-2026-11-29.txt</code>. <code>wg-quick up</code> es la de Debian (10.8.0.1); la de Rocky es igual con <code>10.8.0.2/24</code>. <code>wg show</code> es el de Rocky, recortado: se sacaron <code>public key</code>, <code>private key: (hidden)</code> y <code>listening port</code>, y la clave del peer está abreviada. Los <code>ping</code> contestaron los tres, el primero en 3,3 ms (el apretón de manos) y los otros en 1,5 ms. La ruta <code>10.8.0.0/24 dev wg0</code> se agrega sola, y <code>ip -br a show wg0</code> muestra el estado <code>UNKNOWN</code>, normal en esta interfaz. En la Debian no aparecen <code>endpoint</code> ni <code>latest handshake</code> hasta que llega el primer paquete. <code>wg show</code> no muestra el handshake hasta que se manda algo: un <code>ping</code> lo provoca.</p>
+</aside>
+</section>
+
+<section id="que_el_tunel_arranque_solo" data-state="no_footer"><h3>Que el túnel arranque solo</h3>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo wg-quick down wg0
+$ sudo systemctl enable --now wg-quick@wg0
+$ systemctl is-active wg-quick@wg0
+active</code></pre>
+<div class="slide-copy"><p>El servicio queda <code>active (exited)</code>: <code>wg-quick</code> termina después de crear la interfaz y no hay proceso.</p></div>
+<div class="slide-copy"><p>Una u otra forma, no las dos: con el túnel arriba por <code>wg-quick up</code>, un segundo <code>up</code> dice <code>'wg0' already exists</code>.</p></div>
+<div class="slide-copy"><p>Para bajarlo: <code>sudo systemctl disable --now wg-quick@wg0</code>.</p></div>
+<aside class="notes"><p>de <code>wireguard-reinicio-2026-11-29.txt</code> y <code>wireguard-tunel-2026-11-29.txt</code>. Tras reiniciar las dos VM, <code>wg0</code> volvió solo en las dos. En la Debian, la dirección de <code>enp0s8</code> puesta con <code>ip</code> se pierde al reiniciar y el túnel no llega: se resuelve con <code>/etc/network/interfaces.d/redcurso</code> (<code>auto enp0s8</code>, <code>iface enp0s8 inet static</code>, <code>address 192.168.50.10/24</code>). En Rocky, <code>nmcli</code> ya es persistente. Después de reiniciar, la Rocky tarda unos segundos en renegociar: un <code>ping</code> largo (se probó con <code>-c 25</code>) terminó con 0 % de pérdida. <code>disable --now</code> deja <code>Device "wg0" does not exist</code>; <code>systemctl stop</code> también baja la interfaz. Que un <code>disable</code> sin <code>--now</code> la deje arriba es lo esperable pero no se comprobó (sin probar). Los laboratorios quedan sin limpieza, con la nota de cómo bajar el túnel.</p>
+</aside>
+</section>
+
+<section id="firewall_y_vpn_el_51820" data-state="no_footer"><h3>Firewall y VPN: el 51820</h3>
+<div class="slide-copy"><p>La VPN agrega una puerta, el 51820/udp. Con ufw activo en la Debian y sin esa regla, el túnel sube sin errores y no pasa nada: <code>ping</code> sin respuesta, sin <code>latest handshake</code>.</p></div>
+<div class="slide-copy"><p>La explicación está en el firewall:</p></div>
+<pre class="codigo_shadow"><code class="text codigo-redondo" data-trim>$ sudo journalctl -k | grep 51820
+... [UFW BLOCK] IN=enp0s8 ... SRC=192.168.50.20
+    DST=192.168.50.10 ... PROTO=UDP SPT=56773 DPT=51820
+$ sudo ufw allow 51820/udp
+Rule added
+Rule added (v6)</code></pre>
+<div class="slide-copy"><p>Ahora el <code>ping</code> contesta y <code>wg show</code> muestra el handshake. WireGuard no avisa del bloqueo.</p></div>
+<div class="slide-copy"><p>En el laboratorio, además, nginx queda abierto solo para lo que llega por el túnel.</p></div>
+<aside class="notes"><p>de <code>wireguard-firewall-2026-11-29.txt</code>. El <code>UFW BLOCK</code> se recortó (se sacaron <code>OUT</code>, <code>MAC</code>, <code>LEN</code>, <code>TTL</code> y otros campos, como en la clase 22) y se partió en dos renglones. Sin la regla, <code>wg show</code> en Rocky mostró <code>transfer: 0 B received, 148 B sent</code>. Con ella, el <code>ping</code> tardó entre 2,3 y 2,5 ms y el handshake apareció a los 3 segundos. Antes de activar ufw se bajó y se subió el túnel en las dos VM, para que el primer paquete al 51820 fuera una conexión nueva; si el túnel ya estaba establecido cuando se activa ufw, no se probó si sigue pasando (sin probar). Rocky: <code>firewall-cmd --get-zone-of-interface=wg0</code> dijo <code>no zone</code>: el tráfico que entra por <code>wg0</code> se evalúa con la zona por default, y desde la Debian el 22 de la Rocky conectó y el 8080 dio el rechazo de firewalld (clase 22). Una zona propia para <code>wg0</code> queda sin probar. El servicio solo por el túnel salió de la teoría el 2026-11-30 y quedó para el Laboratorio 22.2: <code>sudo ufw allow in on wg0 to any port 80 proto tcp</code>, y desde Rocky <code>curl</code> a <code>192.168.50.10</code> da <code>000</code> y a <code>10.8.0.1</code>, <code>200</code> (mismo registro).</p>
+</aside>
+</section>
+
+<section id="consultas_2" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Repaso del bloque de VPN:</p></div>
+<div class="slide-copy"><ul>
+<li>Qué resuelve una VPN, y acceso remoto frente a sitio a sitio</li>
+<li>El túnel SSH frente a la VPN</li>
+<li>IPsec, OpenVPN y WireGuard</li>
+<li>Claves, peers, <code>AllowedIPs</code>, <code>Endpoint</code> y <code>ListenPort</code></li>
+<li><code>wg-quick up</code> y <code>wg show</code></li>
+<li><code>systemctl enable wg-quick@wg0</code></li>
+<li>51820/udp en el firewall</li>
+</ul></div>
+</section>
+
+
+</section>
+
+<section>
+<section id="resumen" data-state="no_footer"><h3>Resumen</h3>
+<div class="slide-copy"><ul>
+<li>Hardening es una revisión que se repite, con cinco preguntas: usuario, interfaz y puerto, permisos, registros y quién llega.</li>
+<li>Se mira qué escucha y qué arranca solo, cómo quedó sshd con <code>sshd -T</code> y quién tiene privilegios.</li>
+<li>fail2ban banea por jaula, filtro y acción, y se configura en <code>jail.local</code>.</li>
+<li><code>lynis</code> y las guías dan una lista para revisar y un número para comparar. Kali, OpenVAS y Metasploit miran desde afuera, Snort vigila el tráfico y un honeypot muestra qué intentan los atacantes.</li>
+<li>Una VPN agrega una interfaz de red cifrada. WireGuard usa un par de claves por equipo.</li>
+<li>La clave privada con modo 600 y el 51820/udp abierto en el firewall.</li>
+</ul></div>
+</section>
+
+
+</section>
+
+<section>
+<section id="labs_clase" data-state="no_footer"><h3>Actividad práctica: Laboratorios 22.1, 22.2 y 22.3</h3>
+<div class="slide-copy"><ul>
+<li>Laboratorio 22.1: hardening corto en Debian. Recorrer la lista y apagar un servicio que no se usa.</li>
+<li>Laboratorio 22.2: WireGuard entre las dos VM, con nginx accesible solo por el túnel.</li>
+<li>Laboratorio 22.3 (opcional): fail2ban en Debian, con el ataque desde Rocky.</li>
+</ul></div>
+<div class="slide-copy"><p><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab22/lab22.1.md" target="_blank" rel="noopener noreferrer">Laboratorio 22.1: hardening corto en Debian</a></p></div>
+<div class="slide-copy"><p><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab22/lab22.2.md" target="_blank" rel="noopener noreferrer">Laboratorio 22.2: WireGuard entre las dos VM</a></p></div>
+<div class="slide-copy"><p><a href="https://github.com/kity-linuxero/linux410-labs/blob/main/lab22/lab22.3.md" target="_blank" rel="noopener noreferrer">Laboratorio 22.3: fail2ban (opcional)</a></p></div>
+<aside class="notes"><p>enlaces previstos: los laboratorios todavía no existen y las direcciones siguen el formato de los de la clase 22 (<code>lab21/lab21.1.md</code>). La numeración sigue la de los laboratorios, que va una atrás de la de las clases. Qué dejó la preparación para armarlos (<code>material-docente.md</code>): el 22.1 tiene que leer lo que encuentra y no suponer un estado (la Debian de fábrica no tiene ufw, nginx, <code>unattended-upgrades</code> ni <code>lynis</code>); no conviene que apague <code>PasswordAuthentication</code>. El 22.2, sin ufw, pide decidir entre instalar ufw o <code>listen 10.8.0.1:80</code>; en la Debian hay que dejar la dirección de <code>enp0s8</code> persistente. El 22.3 se ataca desde Rocky, nunca desde la laptop. Cada laboratorio tiene que andar aunque no se hayan hecho los anteriores. Quedan sin limpieza, con una nota de cómo bajar el túnel.</p>
+</aside>
+</section>
+
+<section id="consultas_3" data-state="no_footer"><h3>Consultas</h3>
+<div class="slide-copy"><p>Para cerrar el curso:</p></div>
+<div class="slide-copy"><ul>
+<li>Lo que quedó pendiente de las clases anteriores</li>
+<li>Los laboratorios 22.1, 22.2 y 22.3</li>
+<li>El TP final del 2026-12-04</li>
+</ul></div>
+</section>
+
+<section id="referencias" data-state="no_footer"><h3>Referencias</h3>
+<div class="slide-copy"><ul>
+<li>Ayuda local: <code>man sshd_config</code>, <code>man ufw</code>, <code>man firewall-cmd</code>, <code>man fail2ban-client</code>, <code>man wg</code>, <code>man wg-quick</code>, <code>man lynis</code>.</li>
+<li>Documentación de WireGuard: <a href="https://www.wireguard.com/quickstart/" target="_blank" rel="noopener noreferrer">https://www.wireguard.com/quickstart/</a>.</li>
+<li>Guías: <a href="https://www.cisecurity.org/cis-benchmarks" target="_blank" rel="noopener noreferrer">https://www.cisecurity.org/cis-benchmarks</a> y <a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/index" target="_blank" rel="noopener noreferrer">https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/index</a>.</li>
+<li>Copy Fail: <a href="https://copy.fail/" target="_blank" rel="noopener noreferrer">https://copy.fail/</a> y <a href="https://kb.cert.org/vuls/id/260001" target="_blank" rel="noopener noreferrer">https://kb.cert.org/vuls/id/260001</a>.</li>
+<li>Repositorios: <a href="https://gitlab.com/kalilinux" target="_blank" rel="noopener noreferrer">Kali</a>, <a href="https://github.com/greenbone/openvas-scanner" target="_blank" rel="noopener noreferrer">OpenVAS</a>, <a href="https://github.com/rapid7/metasploit-framework" target="_blank" rel="noopener noreferrer">Metasploit</a>, <a href="https://github.com/snort3/snort3" target="_blank" rel="noopener noreferrer">Snort</a>, <a href="https://github.com/crowdsecurity/crowdsec" target="_blank" rel="noopener noreferrer">CrowdSec</a> y <a href="https://github.com/cowrie/cowrie" target="_blank" rel="noopener noreferrer">Cowrie</a>.</li>
+<li>Herramientas: <a href="https://www.kali.org/tools/" target="_blank" rel="noopener noreferrer">https://www.kali.org/tools/</a>, <a href="https://www.greenbone.net/en/" target="_blank" rel="noopener noreferrer">https://www.greenbone.net/en/</a> y <a href="https://www.snort.org/" target="_blank" rel="noopener noreferrer">https://www.snort.org/</a>.</li>
+</ul></div>
+<aside class="notes"><p>las páginas man no se verificaron una por una en las VM; <code>lynis(8)</code> y <code>wg(8)</code> se citan de la documentación. Las direcciones web se abrieron el 2026-11-29 y 2026-11-30: CIS, RHEL, WireGuard, CERT, copy.fail, Kali, Greenbone y Snort responden.</p>
+</aside>
+</section>
+
+</section>
+
+            <section id="fin" data-state="hide_footer" data-transition="slide"
+                data-background-gradient="radial-gradient(#ffffff, #dcffdc)" data-background-size="contain">
+                <a href="index.html"><img src="img/logos/idep_logo.png" width="40%" height="40%" alt="Volver al índice del curso"></a>
+            </section>
+
+        </div>
+    </div>
+
+    <footer>
+        <div id="logos-footer" class="footer">
+            <span class="element"><img src="img/logos/cfl_logo.png" class="foot-image" alt="CFL 410"></span>
+            <span class="element"><img src="img/logos/IDEPInformaticaLogo.png" class="foot-image-idep-info" alt="IDEP Informática"></span>
+            <span class="element"><img src="img/logos/ate_logo.svg" class="foot-image" alt="ATE"></span>
+        </div>
+
+        <script>
+            window.addEventListener("load", function () {
+                var revealDiv = document.querySelector("body div.reveal");
+                var footer = document.getElementById("logos-footer");
+                revealDiv.appendChild(footer);
+            });
+        </script>
+    </footer>
+
+    <script src="dist/reveal.js"></script>
+    <script src="dist/plugin/notes.js"></script>
+    <script src="dist/plugin/markdown.js"></script>
+    <script src="dist/plugin/highlight.js"></script>
+    <script src="dist/plugin/zoom.js"></script>
+    <script src="dist/plugin/search.js"></script>
+    <script src="plugin/copycode/copycode.js"></script>
+    <script src="js/clipboard.js"></script>
+
+    <script src="https://multiplex.up.railway.app/socket.io/socket.io.js"></script>
+
+    <script>
+        Reveal.on('customevent', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.display = "table";
+            element.style.opacity = "40%";
+        });
+
+        Reveal.on('hide_footer', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.display = "table";
+            element.style.opacity = "0%";
+        });
+
+        Reveal.on('no_footer', function () {
+            var element = document.getElementById("logos-footer");
+            element.style.opacity = "15%";
+        });
+
+        Reveal.initialize({
+            hash: true,
+
+            copycode: {
+                button: "hover",
+                display: "icons",
+                text: {
+                    copy: "Copiar",
+                    copied: "¡Copiado!"
+                },
+                plaintextonly: true,
+                timeout: 1000,
+                style: {
+                    copybg: "gray",
+                    copiedbg: "green",
+                    copycolor: "black",
+                    copiedcolor: "white",
+                    copyborder: "",
+                    copiedborder: "",
+                    scale: 1,
+                    offset: 0,
+                    radius: 0.2
+                },
+                tooltip: true,
+                iconsvg: {
+                    copy: '',
+                    copied: ''
+                },
+                cssautoload: true,
+                csspath: "",
+                clipboardjspath: ""
+            },
+
+            multiplex: {
+                 secret: null,
+                 id: '8b1d92493d0c9afc5781252bb1e76a52d4f4145c49dbfd1ac71243f50b311a6e',
+                 url: 'https://multiplex.up.railway.app'
+            },
+
+            plugins: [RevealMarkdown, RevealHighlight, RevealNotes, RevealZoom, RevealSearch, CopyCode]
+        });
+
+        (function () {
+            const toggle = document.getElementById('themeToggle');
+            const iconSun = document.getElementById('iconSun');
+            const iconMoon = document.getElementById('iconMoon');
+            const html = document.documentElement;
+            const lightGradient = 'radial-gradient(#ffffff, #dcffdc)';
+            const darkGradient = 'radial-gradient(#1a1a2e, #16213e)';
+
+            function setTheme(isDark) {
+                if (isDark) {
+                    html.classList.add('dark-theme');
+                    iconSun.classList.remove('visible');
+                    iconSun.classList.add('hidden');
+                    iconMoon.classList.remove('hidden');
+                    iconMoon.classList.add('visible');
+                } else {
+                    html.classList.remove('dark-theme');
+                    iconSun.classList.remove('hidden');
+                    iconSun.classList.add('visible');
+                    iconMoon.classList.remove('visible');
+                    iconMoon.classList.add('hidden');
+                }
+
+                document.querySelectorAll('.reveal .slides section[data-background-gradient]').forEach(function (section) {
+                    section.setAttribute('data-background-gradient', isDark ? darkGradient : lightGradient);
+                });
+
+                if (typeof Reveal !== 'undefined' && typeof Reveal.sync === 'function' && typeof Reveal.isReady === 'function' && Reveal.isReady()) {
+                    Reveal.sync();
+                }
+
+                localStorage.setItem('reveal-theme', isDark ? 'dark' : 'light');
+            }
+
+            var saved = localStorage.getItem('reveal-theme');
+            if (saved === 'dark') {
+                setTheme(true);
+            }
+
+            toggle.addEventListener('click', function () {
+                var isDark = !html.classList.contains('dark-theme');
+                setTheme(isDark);
+            });
+        })();
+    </script>
+
+    <script src="https://multiplex.up.railway.app/client.js"></script>
+</body>
+
+</html>
