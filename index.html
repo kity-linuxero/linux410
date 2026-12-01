@@ -61,13 +61,14 @@
 		<div class="course-layout">
 			<div class="course-sidebar">
 				<section aria-labelledby="featuredLabel">
-					<a href="clase23.html" class="featured-class" id="featuredClass">
-						<span class="eyebrow" id="featuredLabel">Última clase disponible</span>
-						<div class="featured-number" aria-hidden="true" id="featuredNumber">23</div>
+					<a href="https://github.com/kity-linuxero/linux410-labs/blob/main/tp-final/tp-final.md" class="featured-class" id="featuredClass"
+						target="_blank" rel="noopener noreferrer">
+						<span class="eyebrow" id="featuredLabel">Actividad final</span>
+						<div class="featured-number" aria-hidden="true">TP</div>
 						<div class="featured-copy">
-							<h1 id="featuredTitle">Hardening y VPN con WireGuard</h1>
-							<p id="featuredDescription">La lista de revisión de un servidor: qué escucha, cuentas y privilegios, sshd y firewall, fail2ban y lynis, herramientas de auditoría, Snort y honeypots. Después una VPN con WireGuard entre las dos VM, y el puerto 51820 en el firewall</p>
-							<span class="featured-action">Abrir clase <span aria-hidden="true">→</span></span>
+							<h1>Trabajo práctico final</h1>
+							<p>Instalar desde cero un servidor Debian 13 y dejarlo con el acceso y el firewall en buen estado. Se presenta el viernes 4/12 y se entrega en el campus hasta el 11/12 a las 23:59.</p>
+							<span class="featured-action">Ver la consigna <span aria-hidden="true">→</span></span>
 						</div>
 					</a>
 				</section>
@@ -409,11 +410,6 @@
 				classCard.classList.toggle('is-latest', classCard === latestClass);
 			});
 
-			var featuredClass = document.getElementById('featuredClass');
-			featuredClass.href = latestClass.href;
-			document.getElementById('featuredNumber').textContent = String(latestClass.dataset.class).padStart(2, '0');
-			document.getElementById('featuredTitle').textContent = latestClass.dataset.title;
-			document.getElementById('featuredDescription').textContent = latestClass.dataset.description;
 		})();
 	</script>
 </body>
