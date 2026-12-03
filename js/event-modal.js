@@ -6,14 +6,15 @@
     var eventModalConfig = {
         // Habilitar el modal.
         enabled: true,
-        campaignId: 'enredate-2026',
-        imageSrc: 'img/enredate26-2.jpeg',
-        imageAlt: 'Enredate 26, encuentro de informáticos: viernes 2 de octubre a las 19 horas en el CDP de ATE de La Plata',
-        linkUrl: 'https://enredate26.idep.atepba.org.ar/',
-        dialogLabel: 'Invitación a Enredate 26',
+        campaignId: 'diplomas-2026',
+        imageSrc: 'img/2026_diplomas.jpeg',
+        imageAlt: 'Entrega de certificados: la Junta Interna de ATE ARBA invita al cierre del ciclo anual y a la entrega de certificados de los cursos, entre ellos Administración de Servidores Linux. Jueves 10 de diciembre a las 10 horas en la Sala Bugallo del Ministerio de Economía, 45 entre 7 y 8, La Plata',
+        // Dejar linkUrl en null si la imagen no lleva a ninguna página.
+        linkUrl: null,
+        dialogLabel: 'Invitación a la entrega de certificados',
         activeFrom: null,
-        activeUntil: '2026-10-02',
-        eventDate: '2026-10-02',
+        activeUntil: '2026-12-10',
+        eventDate: '2026-12-10',
         repeatAfterDays: 7
     };
 
@@ -61,12 +62,19 @@
         var dialog = document.createElement('div');
         dialog.className = 'event-modal__dialog';
 
-        var link = document.createElement('a');
+        var link;
+
+        if (eventModalConfig.linkUrl) {
+            link = document.createElement('a');
+            link.href = eventModalConfig.linkUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.setAttribute('aria-label', eventModalConfig.dialogLabel + ': abrir más información');
+        } else {
+            link = document.createElement('div');
+        }
+
         link.className = 'event-modal__link';
-        link.href = eventModalConfig.linkUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.setAttribute('aria-label', eventModalConfig.dialogLabel + ': abrir formulario de inscripción');
 
         var image = document.createElement('img');
         image.className = 'event-modal__image';
@@ -105,7 +113,7 @@
                 return;
             }
 
-            var focusableElements = [link, closeButton];
+            var focusableElements = eventModalConfig.linkUrl ? [link, closeButton] : [closeButton];
             var currentIndex = focusableElements.indexOf(document.activeElement);
             var nextIndex = event.shiftKey ? currentIndex - 1 : currentIndex + 1;
 
